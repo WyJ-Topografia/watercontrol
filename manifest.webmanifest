@@ -1,6 +1,6 @@
 {
- "name": "Control de agua",
- "short_name": "Agua",
+ "name": "WaterControl",
+ "short_name": "WaterControl",
  "lang": "es",
  "start_url": "./",
  "scope": "./",

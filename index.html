@@ -1,20 +1,24 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Control de agua</title>
+<title>WaterControl</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="description" content="Anota las lecturas de tu medidor de agua, estima tu próxima boleta y comparte tu informe.">
-<meta name="theme-color" content="#0b4fd0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Agua">
+<meta name="theme-color" content="#0b4fd0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WaterControl">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#071230);--ink:light-dark(#0a1a38,#eaf0ff);--soft:light-dark(#50607d,#a9b7d8);--line:light-dark(#d5dcea,#26355f);--blue:light-dark(#0b4fd0,#0a3da6);--bar:light-dark(#0b4fd0,#5b93ff);--red:light-dark(#d3221a,#ff7a70);--panel:light-dark(#fff,#0e1c44)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fuentes/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fuentes/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fuentes/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fuentes/barlow-condensed-700.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:#fff;--ink:#0a1a38;--soft:#50607d;--line:#d5dcea;--blue:#0b4fd0;--bar:#0b4fd0;--red:#d3221a;--panel:#fff;--inb:#8593ae;--al:#0a1a38;--cmp:#dfeaff;--low:#dfeaff;--lowl:#b2c6ee}
+@media(prefers-color-scheme:dark){:root{--bg:#071230;--ink:#eaf0ff;--soft:#a9b7d8;--line:#26355f;--blue:#0a3da6;--bar:#5b93ff;--red:#ff7a70;--panel:#0e1c44;--inb:#5469a0;--al:#02081a;--cmp:#13265c;--low:#0b1a45;--lowl:#2a3e78}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
 h1{font-size:34px}h2{font-size:32px}p{margin:0}
 .band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
 label{display:block;font-size:14px;font-weight:500}
-input,select{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid light-dark(#8593ae,#5469a0);border-radius:6px}
+input,select{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--inb);border-radius:6px}
 button{min-height:44px;padding:8px 18px;font:600 16px Barlow,system-ui,sans-serif;border-radius:6px;border:0;background:var(--blue);color:#fff;cursor:pointer}
 button.t{background:none;color:var(--bar);padding:8px 10px;font-size:15px}button:disabled{opacity:.5}
 :focus-visible{outline:3px solid #ffb300;outline-offset:2px}
@@ -45,7 +49,7 @@ button.t{background:none;color:var(--bar);padding:8px 10px;font-size:15px}button
 <p class="muted">La estimación parte con las tarifas de Nueva Atacama en Copiapó de julio de 2026. Si tu empresa es otra, cámbialas en Ajustes.</p>
 <button>Empezar</button> <button type="button" class="t" id="rest0">Ya tengo una copia</button><p class="msg" id="o-msg" role="status"></p></form></div></section>
 <header id="hero" class="band"><div class="in">
-<div class="ti"><h1>Control de agua</h1><p id="who"></p></div>
+<div class="ti"><h1>WaterControl</h1><p id="who"></p></div>
 <svg id="meter" viewBox="0 0 400 400" role="img" aria-label="Medidor de agua con la última lectura">
 <defs><linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1cf7a"/><stop offset="1" stop-color="#a9742a"/></linearGradient></defs>
 <rect x="0" y="165" width="400" height="80" rx="8" fill="#a9742a"/><rect x="0" y="165" width="400" height="24" rx="8" fill="#e3b85c"/>
@@ -64,24 +68,24 @@ button.t{background:none;color:var(--bar);padding:8px 10px;font-size:15px}button
 <label>Lectura del medidor (m³)<input id="r-val" inputmode="decimal" autocomplete="off" required></label>
 <label>Fecha (vacía = hoy)<input id="r-date" type="date"></label>
 <label>Nota<input id="r-note" maxlength="80" placeholder="Opcional"></label>
-<button id="r-save">Guardar lectura</button></div>
+<button id="r-save">Guardar lectura</button><button type="button" class="t" id="r-cancel" hidden>Cancelar edición</button></div>
 <p class="msg" id="r-msg" role="status">Incluye los números rojos: son los decimales.</p></form>
 <button id="came">Llegó la boleta: anotar lo que dice</button>
 </div></div></header>
 
 <style>
-#al{background:light-dark(#0a1a38,#02081a);color:#fff}#al.bad{background:#b81710}#al .in{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between}
+#al{background:var(--al);color:#fff}#al.bad{background:#b81710}#al .in{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between}
 #al p{flex:1 1 300px}#al.band{padding-block:14px}#al button{background:#fff;color:#0a1a38}
 </style>
 <section id="al" class="band" aria-live="polite"><div class="in"><p id="altxt"></p><button id="pay" hidden>Marcar pagada</button></div></section>
 
 <style>
-.row{display:grid;grid-template-columns:72px minmax(0,1fr) 84px 176px 74px;gap:4px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr) 84px 176px 150px;gap:4px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .row .m{font-weight:600}.row i{display:block;height:16px;background:var(--bar);border-radius:0 3px 3px 0;min-width:2px}.row i.hi{background:var(--red)}
-.row small{font-size:14px;color:var(--soft);display:block}.row .a{text-align:right;font-weight:600}.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:end;margin-bottom:16px}
+.row small{font-size:14px;color:var(--soft);display:block}.row .e{display:flex;justify-content:end}.row .a{text-align:right;font-weight:600}.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:end;margin-bottom:16px}
 details{margin-top:20px;border:1px solid var(--line);border-radius:8px;padding:4px 16px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--bar)}details form{padding-bottom:12px}
-.due{color:var(--red);font-weight:600}#cmp{margin-top:20px;padding:16px;border-radius:8px;background:light-dark(#dfeaff,#13265c);font-size:18px}#cmp[hidden]{display:none}
-@media(max-width:600px){.row{grid-template-columns:58px minmax(0,1fr) auto}.row .s{grid-column:2}.row .e{grid-column:3;text-align:right}}
+.due{color:var(--red);font-weight:600}#cmp{margin-top:20px;padding:16px;border-radius:8px;background:var(--cmp);font-size:18px}#cmp[hidden]{display:none}
+@media(max-width:600px){.row{grid-template-columns:58px minmax(0,1fr) auto}.row .s{grid-column:2}.row .e{grid-column:3;display:grid;justify-items:end}}
 </style>
 <section id="bol" class="band"><div class="in">
 <div class="head"><div><h2>Boletas</h2><p class="muted" id="bsum"></p></div></div>
@@ -94,12 +98,13 @@ details{margin-top:20px;border:1px solid var(--line);border-radius:8px;padding:4
 <label>Cobro del mes ($)<input id="b-amt" inputmode="numeric" autocomplete="off" required></label>
 <label>Vencimiento<input id="b-due" type="date" required></label>
 <label>Próxima lectura<input id="b-next" type="date"></label>
-<button>Guardar boleta</button></div><p class="msg" id="b-msg" role="status">Anota el cobro sin el saldo anterior, para no sumarlo dos veces.</p></form></details>
+<label>Fecha de pago (vacía = pendiente)<input id="b-paid" type="date"></label>
+<button id="b-save">Guardar boleta</button><button type="button" class="t" id="b-cancel" hidden>Cancelar edición</button></div><p class="msg" id="b-msg" role="status">Anota el cobro sin el saldo anterior, para no sumarlo dos veces.</p></form></details>
 </div></section>
 
 <style>
-#low{background:light-dark(#dfeaff,#0b1a45)}#low .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:36px 56px}
-#reads .r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;border-top:1px solid light-dark(#b2c6ee,#2a3e78);padding:6px 0}
+#low{background:var(--low)}#low .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:36px 56px}
+#reads .r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;border-top:1px solid var(--lowl);padding:6px 0}
 #reads small{display:block;color:var(--soft);font-size:14px}#reads .r b{font:700 22px "Barlow Condensed",sans-serif}
 #low h2{margin-bottom:10px}#low ol{padding-left:20px;margin:0 0 14px}#lres{font-size:18px;font-weight:600;margin-top:12px}
 </style>
@@ -113,7 +118,7 @@ details{margin-top:20px;border:1px solid var(--line);border-radius:8px;padding:4
 <style>
 #inf .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:36px 56px}#inf h2{margin-bottom:10px}
 #inf .b{display:grid;gap:10px;margin-top:16px}#inf .b button{min-height:52px}button.o{background:none;color:var(--bar);border:2px solid var(--bar)}
-textarea{display:block;width:100%;min-height:80px;margin-top:4px;padding:10px 12px;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid light-dark(#8593ae,#5469a0);border-radius:6px}
+textarea{display:block;width:100%;min-height:80px;margin-top:4px;padding:10px 12px;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--inb);border-radius:6px}
 #shot{width:100%;height:auto;border:1px solid var(--line);margin-top:8px;-webkit-touch-callout:default}#shot[hidden]{display:none}#pv{list-style:none;margin:12px 0 0;padding:0}#pv li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:7px 0}#pv b{text-align:right}
 </style>
 <section id="inf" class="band"><div class="in g">
@@ -149,22 +154,24 @@ body[data-v=ini] :is(#bol,#low,#inf,#cop,#aju),body[data-v=bol] :is(#hero,#ob,#a
 #toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}}</style>
 <nav id="nav" aria-label="Secciones"><button data-v="ini">Inicio</button><button data-v="bol">Boletas</button><button data-v="lec">Lecturas</button><button data-v="inf">Informe</button></nav>
 <footer class="band muted" style="padding-top:0"><div class="in">App independiente: no pertenece a ninguna empresa de agua. Los montos son estimaciones.</div></footer>
-<style>#toast{z-index:3;position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:#0a1a38;color:#fff;border:1px solid #5469a0;border-radius:8px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}#toast[hidden]{display:none}#toast button{background:none;color:#ffd15c}</style>
+<style>#toast{z-index:3;position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:#0a1a38;color:#fff;border:1px solid #5469a0;border-radius:8px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}#toast[hidden]{display:none}#toast button{background:none;color:#ffd15c}
+@media print{#nav,#toast,#loc{display:none!important}.row,.r,#hero,#pv li,form{break-inside:avoid}body{padding:0!important}}</style>
 <div id="toast" role="status" hidden><span id="ttx"></span><button id="tundo">Deshacer</button></div>
 
 <script defer src="jspdf.min.js"></script><script defer src="autotable.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const DAY=864e5,ms=d=>{const[a,b,c]=d.split('-');return Date.UTC(a,b-1,c)},days=(a,b)=>Math.round((ms(b)-ms(a))/DAY);
-const today=()=>{const d=new Date();return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=()=>iso(new Date());
 const add=(d,n)=>new Date(ms(d)+n*DAY).toISOString().slice(0,10);
 const M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const fd=d=>d?d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'',fm=m=>M[+m.slice(5)-1]+' '+m.slice(2,4);
 const nf=(n,k=0)=>Number(n).toLocaleString('es-CL',{maximumFractionDigits:k,useGrouping:'always'}),cl=n=>'$'+nf(Math.round(n));
-const num=s=>{s=String(s).trim().replace(/\s|\$/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return/^\d+(\.\d+)?$/.test(s)?+s:NaN};
-const peso=s=>{const t=String(s).replace(/\D/g,'');return t?+t:NaN};
+/* Punto con grupos de tres cifras = miles (3.324 es 3324). Si no, coma o punto son decimales. */
+const num=s=>{s=String(s).trim().replace(/\s|\$/g,'').replace(/\.-$/,'');if(!s)return null;if(/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');return/^\d+(\.\d+)?$/.test(s)?+s:NaN};
+const peso=s=>{const n=num(s);return n==null?NaN:Math.round(n)};
 const floor=x=>Math.floor(x+1e-9);
-let db=null,R=[],B=[],C={},L={},I={},dl=null,got={},editR=null,undo=null,tt,ready=false,payId=null,dirty={};
+let R=[],B=[],C={},L={},I={},editR=null,editB=null,undo=null,tt,ready=false,payId=null,dirty={};
 const info=()=>({meter:C.meter||'',...I});
 const cfg=()=>({fix:1118,water:2577.77,sewer:581.73,treat:413.96,...C});
 const cost=m=>{const c=cfg();return c.fix+m*(c.water+c.sewer+c.treat)};
@@ -173,15 +180,17 @@ const cost=m=>{const c=cfg();return c.fix+m*(c.water+c.sewer+c.treat)};
 function model(){
  const bs=[...B].sort((a,b)=>a.date<b.date?-1:1);
  const st=C.start&&C.start.date?C.start:null;
- bs.forEach((b,i)=>{b.d=b.days||(i?days(bs[i-1].date,b.date):st&&st.date<b.date?days(st.date,b.date):30);b.lpd=b.d>0?b.m3*1000/b.d:0});
+ bs.forEach((b,i)=>{b.d=b.days||(i?days(bs[i-1].date,b.date):st&&st.date<b.date?days(st.date,b.date):30);b.lpd=b.d>0?b.m3*1000/b.d:0;
+  /* boleta sin lectura: se deduce sumando sus m³ a la anterior, para que igual cierre el ciclo */
+  const pe=i?bs[i-1].eff:st&&st.date<b.date?st.value:null;b.eff=b.reading!=null?b.reading:pe!=null?floor(pe)+b.m3:null});
  const v=bs.map(b=>b.lpd).sort((a,b)=>a-b),n=v.length,usual=n?(v[(n-1)>>1]+v[n>>1])/2:0;
- const s=[...(st?[{date:st.date,value:st.value,bill:1}]:[]),...bs.filter(b=>b.reading!=null).map(b=>({date:b.date,value:b.reading,bill:1})),...R].sort((a,b)=>a.date===b.date?a.value-b.value:a.date<b.date?-1:1);
- const lb=[...bs].reverse().find(b=>b.reading!=null),base=lb&&!(st&&st.date>lb.date)?lb:st?{date:st.date,reading:st.value,lpd:0,start:1}:lb,last=s[s.length-1],o={bs,usual,s,base,last};
+ const s=[...(st?[{date:st.date,value:st.value,bill:1,start:1}]:[]),...bs.filter(b=>b.reading!=null).map(b=>({date:b.date,value:b.reading,bill:1,bid:b.id})),...R].sort((a,b)=>a.date===b.date?a.value-b.value:a.date<b.date?-1:1);
+ const lb=[...bs].reverse().find(b=>b.eff!=null),base=lb&&!(st&&st.date>lb.date)?{date:lb.date,reading:lb.eff,lpd:lb.lpd}:st?{date:st.date,reading:st.value,lpd:0}:null,last=s[s.length-1],o={bs,usual,s,base,last};
  if(base){
   let nx=cfg().next;if(!nx||nx<=base.date)nx=add(base.date,30);
-  const dd=days(base.date,last.date);o.next=nx;o.now=dd>0;o.wait=!o.now&&!bs.length;o.len=days(base.date,nx);o.used=last.value-base.reading;o.dd=dd;
+  const l=last.date<base.date?{date:base.date,value:base.reading}:last,dd=days(base.date,l.date);o.next=nx;o.now=dd>0;o.wait=!o.now&&!bs.length;o.len=days(base.date,nx);o.used=Math.max(0,l.value-base.reading);o.dd=dd;
   o.lpd=dd>0?o.used*1000/dd:base.lpd;
-  o.m3=Math.max(0,floor(last.value+o.lpd/1000*Math.max(0,days(last.date,nx)))-floor(base.reading));o.cost=cost(o.m3)}
+  o.m3=Math.max(0,floor(l.value+o.lpd/1000*Math.max(0,days(l.date,nx)))-floor(base.reading));o.cost=cost(o.m3)}
  return o}
 
 /* estimación para la fecha real de lectura de la boleta */
@@ -212,9 +221,9 @@ function render(){
  $('altxt').textContent=a.join(' ');$('al').className='band'+(hi||over||(un&&un.due<t)?' bad':'');$('pay').hidden=!un;
  const yr=o.bs.slice(-12),mx=Math.max(1,...yr.map(b=>b.lpd));
  $('bsum').textContent=yr.length?`Últimas ${yr.length}: ${nf(yr.reduce((s,b)=>s+b.m3,0))} m³ y ${cl(yr.reduce((s,b)=>s+b.amount,0))}. La barra muestra litros por día.`:'Cuando llegue tu próxima boleta, anótala aquí y la comparas con lo estimado.';
- $('bills').innerHTML=[...o.bs].reverse().map(b=>`<div class="row"><span class="m">${esc(fm(b.id))}</span><div><i class="${o.bs.length>2&&b.lpd>o.usual*1.4?'hi':''}" style="width:${Math.min(100,b.lpd/mx*100)}%"></i><small>${nf(b.lpd)} L/día, ${nf(b.m3,2)} m³</small></div><span class="a">${cl(b.amount)}</span><small class="s">${b.reading!=null?'Lectura '+esc(b.reading):'Sin lectura'}, ${fd(b.date)}<br>${b.paidOn?'Pagada '+fd(b.paidOn):`<span class="due">Pendiente</span>, vence ${fd(b.due)}`}${b.est?`<br>Estimado ${cl(b.est.cost)}`:''}</small><span class="e"><button class="t" data-b="${esc(b.id)}" aria-label="Editar boleta de ${esc(fm(b.id))}">Editar</button></span></div>`).join('');
+ $('bills').innerHTML=[...o.bs].reverse().map(b=>`<div class="row"><span class="m">${esc(fm(b.id))}</span><div><i class="${o.bs.length>2&&b.lpd>o.usual*1.4?'hi':''}" style="width:${Math.min(100,b.lpd/mx*100)}%"></i><small>${nf(b.lpd)} L/día, ${nf(b.m3,2)} m³</small></div><span class="a">${cl(b.amount)}</span><small class="s">${b.reading!=null?'Lectura '+esc(b.reading):'Sin lectura'}, ${fd(b.date)}<br>${b.paidOn?'Pagada '+fd(b.paidOn):`<span class="due">Pendiente</span>, vence ${fd(b.due)}`}${b.est?`<br>Estimado ${cl(b.est.cost)}`:''}</small><span class="e"><button class="t" data-b="${esc(b.id)}" aria-label="Editar boleta de ${esc(fm(b.id))}">Editar</button><button class="t" data-bx="${esc(b.id)}" aria-label="Borrar boleta de ${esc(fm(b.id))}">Borrar</button></span></div>`).join('');
  const rs=o.s.map((r,i)=>({...r,p:o.s[i-1]})).filter(r=>!r.bill).reverse();
- $('reads').innerHTML=rs.length?rs.map(r=>{const d=r.p?days(r.p.date,r.date):0,u=r.p?r.value-r.p.value:0;return`<div class="r"><div><b>${nf(r.value,3)}</b><small>${fd(r.date)}${r.p?', '+(d>0?nf(u*1000/d)+' L/día en '+d+(d===1?' día':' días'):nf(u*1000)+' L en el mismo día'):''}${r.note?'<br>'+esc(r.note):''}</small></div><button class="t" data-e="${esc(r.id)}">Editar</button><button class="t" data-x="${esc(r.id)}">Borrar</button></div>`}).join(''):'<p class="muted">Aquí aparecerán las lecturas que anotes. Una por semana basta para detectar un alza a tiempo.</p>';
+ $('reads').innerHTML=(rs.length?rs.map(r=>{const d=r.p?days(r.p.date,r.date):0,u=r.p?r.value-r.p.value:0;return`<div class="r"><div><b>${nf(r.value,3)}</b><small>${fd(r.date)}${r.p?', '+(d>0?nf(u*1000/d)+' L/día en '+d+(d===1?' día':' días'):nf(u*1000)+' L en el mismo día'):''}${r.note?'<br>'+esc(r.note):''}</small></div><button class="t" data-e="${esc(r.id)}">Editar</button><button class="t" data-x="${esc(r.id)}">Borrar</button></div>`}).join(''):'<p class="muted">Aquí aparecerán las lecturas que anotes. Una por semana basta para detectar un alza a tiempo.</p>')+(C.start?`<div class="r"><div><b>${nf(C.start.value,3)}</b><small>${fd(C.start.date)}, lectura inicial</small></div><button class="t" data-e="start" aria-label="Editar lectura inicial">Editar</button></div>`:'');
  leak();preview(o);
  for(const k of['person','address','company','service','meter','obs'])if(!dirty['i'+k])$('i-'+k).value=info()[k]||'';
  for(const k of['next','people','goal','fix','water','sewer','treat'])if(!dirty[k])$('c-'+k).value=c[k]==null?'':k==='next'?c[k]:String(c[k]).replace('.',',')}
@@ -228,76 +237,94 @@ function leak(){
  else $('lres').textContent=''}
 
 const say=(i,t,bad)=>{$(i).textContent=t;$(i).style.color=bad?'var(--red)':''};
-/* datos: privados por persona en la nube, o en este navegador si no hay cuenta con permiso */
-let mode='',uid=null;const KEY='control-agua-v1',box={readings:{},bills:{},config:{}};
-const put=(n,x)=>{if(n==='readings')R=x;else if(n==='bills')B=x;else{const g=i=>{const{id,...o}=x.find(d=>d.id===i)||{};return o};C=g('main');L=g('leak');I=g('info')}};
-const flush=n=>{localStorage.setItem(KEY,JSON.stringify(box));put(n,Object.entries(box[n]).map(([id,o])=>({...o,id})));render()};
-const ref=(n,id)=>mode==='local'?{set:async o=>{box[n][id]=o;flush(n)},update:async o=>{box[n][id]={...box[n][id],...o};flush(n)},delete:async()=>{delete box[n][id];flush(n)}}:db.doc('data/users/'+uid+'/lists/'+n+'/'+id);
-const goLocal=()=>{try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)for(const n in box)box[n]=s[n]||{};localStorage.setItem(KEY,JSON.stringify(box))}catch(e){return false}
- mode='local';for(const n in box)put(n,Object.entries(box[n]).map(([id,o])=>({...o,id})));ready=true;$('loc').hidden=false;render();return true};
-const save=async(f,i,ok)=>{if(!ready){say(i,'Los datos aún no cargan. Espera un momento y vuelve a intentarlo.',1);return false}
- try{await f();if(ok)say(i,ok);return true}catch(e){
- if(mode==='cloud'&&e?.code==='invalid_argument'&&!R.length&&!B.length&&!C.start&&goLocal())try{await f();if(ok)say(i,ok);return true}catch(_){}
- say(i,'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.',1);return false}};
+/* Datos: solo en este navegador. Antes de cada cambio se lee lo guardado, para no pisar lo anotado en otra ventana. */
+const KEY='control-agua-v1',list=x=>Object.entries(x).map(([id,o])=>({...o,id}));
+const load=()=>{const s=JSON.parse(localStorage.getItem(KEY)||'null'),o={readings:{},bills:{},config:{}};if(s)for(const n in o)o[n]=s[n]||{};return o};
+const use=o=>{R=list(o.readings);B=list(o.bills);C=o.config.main||{};L=o.config.leak||{};I=o.config.info||{};ready=true;$('loc').hidden=false;render()};
+const save=(i,f,ok)=>{if(!ready){say(i,'No se pueden guardar cambios ahora. Vuelve a abrir la app.',1);return false}
+ let o;try{o=load();f(o);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){say(i,'No se pudo guardar: el teléfono no tiene espacio o bloquea los datos de esta app.',1);return false}
+ use(o);if(ok)say(i,ok);return true};
+const setMain=(o,x)=>o.config.main={...o.config.main,...x};
+addEventListener('storage',e=>{if(e.key===KEY||e.key===null)try{use(load())}catch(_){}});
 const toast=(t,u)=>{clearTimeout(tt);undo=u;$('ttx').textContent=t;$('tundo').hidden=!u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,8000)};
-const clean=o=>{const{id,d,lpd,...x}=o;return x};
+const clean=o=>{const{id,d,lpd,eff,...x}=o;return x};
 
-$('fr').onsubmit=async e=>{e.preventDefault();const v=num($('r-val').value),d=$('r-date').value||today();
+const endR=()=>{editR=null;$('fr').reset();$('r-note').disabled=false;$('r-save').textContent='Guardar lectura';$('r-cancel').hidden=true;delete $('r-save').dataset.ok};
+$('r-cancel').onclick=()=>{endR();say('r-msg','Edición cancelada.')};
+$('fr').onsubmit=e=>{e.preventDefault();const v=num($('r-val').value),d=$('r-date').value||today();
  if(v==null||isNaN(v))return say('r-msg','Escribe la lectura solo con números, por ejemplo 3330,78.',1);
  if(d>today())return say('r-msg','La fecha no puede ser futura.',1);
- const s=model().s.filter(x=>x.id==null||x.id!==editR),p=s.filter(x=>x.date<=d).pop(),n=s.find(x=>x.date>d);
+ const s=model().s.filter(x=>editR==='start'?!x.start:x.id==null||x.id!==editR),p=s.filter(x=>x.date<=d).pop(),n=s.find(x=>x.date>d);
  if(p&&v<p.value)return say('r-msg',`Debe ser al menos ${nf(p.value,3)}, la lectura del ${fd(p.date)}.`,1);
  if(n&&v>n.value+(n.bill?1:0))return say('r-msg',`Debe ser como máximo ${nf(n.value,3)}, la lectura del ${fd(n.date)}.`,1);
  if(p&&(v-p.value)/Math.max(1,days(p.date,d))>5&&$('r-save').dataset.ok!==String(v)){$('r-save').dataset.ok=String(v);return say('r-msg',`Son ${nf(v-p.value,1)} m³ más que la anterior. Si está bien, guarda otra vez.`,1)}
- const id=editR||crypto.randomUUID();
- if(await save(()=>ref('readings',id).set({date:d,value:v,note:$('r-note').value.trim()}),'r-msg','Lectura guardada.')){editR=null;$('fr').reset();$('r-save').textContent='Guardar lectura'}};
+ const id=editR||crypto.randomUUID(),note=$('r-note').value.trim();
+ if(save('r-msg',o=>{if(id==='start')setMain(o,{start:{date:d,value:v}});else o.readings[id]={date:d,value:v,note}},`Lectura guardada: ${nf(v,3)} m³.`))endR()};
 
-$('reads').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=R.find(x=>x.id===(b.dataset.e||b.dataset.x));if(!r)return;
- if(b.dataset.e){editR=r.id;$('r-val').value=String(r.value).replace('.',',');$('r-date').value=r.date;$('r-note').value=r.note||'';$('r-save').textContent='Guardar cambios';say('r-msg','Editando la lectura del '+fd(r.date)+'.');view('ini');$('r-val').focus()}
- else if(await save(()=>ref('readings',r.id).delete(),'r-msg')){if(editR===r.id){editR=null;$('fr').reset();$('r-save').textContent='Guardar lectura'}toast('Lectura borrada.',()=>ref('readings',r.id).set(clean(r)))}};
-$('tundo').onclick=async()=>{const u=undo;$('toast').hidden=true;if(u)try{await u()}catch(e){toast('No se pudo deshacer.')}};
+$('reads').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.e==='start'?{...C.start,id:'start'}:R.find(x=>x.id===(b.dataset.e||b.dataset.x));if(!r)return;
+ if(b.dataset.e){endR();editR=r.id;$('r-val').value=String(r.value).replace('.',',');$('r-date').value=r.date;$('r-note').value=r.note||'';$('r-note').disabled=r.id==='start';$('r-save').textContent='Guardar cambios';$('r-cancel').hidden=false;say('r-msg',(r.id==='start'?'Editando la lectura inicial, del ':'Editando la lectura del ')+fd(r.date)+'.');view('ini');$('r-val').focus()}
+ else if(save('r-msg',o=>{delete o.readings[r.id]})){if(editR===r.id)endR();toast('Lectura borrada.',()=>save('r-msg',o=>{o.readings[r.id]=clean(r)}))}};
+$('tundo').onclick=()=>{const u=undo;$('toast').hidden=true;if(u&&u()===false)toast('No se pudo deshacer.')};
 
-$('bills').onclick=e=>{const b=e.target.closest('[data-b]'),x=b&&B.find(q=>q.id===b.dataset.b);if(!x)return;$('bd').open=true;
- $('b-month').value=x.id;$('b-date').value=x.date;$('b-read').value=x.reading??'';$('b-m3').value=String(x.m3).replace('.',',');$('b-amt').value=x.amount;$('b-due').value=x.due;say('b-msg','Editando la boleta de '+fm(x.id)+'.');$('b-month').focus()};
-$('fo').onsubmit=async e=>{e.preventDefault();const v=num($('o-read').value),d=$('o-date').value,nx=$('o-next').value;
+/* ¿es la boleta que cierra el ciclo más reciente? */
+const isLast=(date,...ids)=>!B.some(b=>!ids.includes(b.id)&&b.date>date)&&!(C.start&&C.start.date>date);
+const endB=()=>{editB=null;$('fb').reset();$('b-save').textContent='Guardar boleta';$('b-cancel').hidden=true;delete $('fb').dataset.ok};
+$('b-cancel').onclick=()=>{endB();say('b-msg','Edición cancelada.')};
+$('bills').onclick=e=>{const b=e.target.closest('[data-b],[data-bx]'),x=b&&B.find(q=>q.id===(b.dataset.b||b.dataset.bx));if(!x)return;
+ if(b.dataset.bx){if(!confirm(`¿Borrar la boleta de ${fm(x.id)} por ${cl(x.amount)}?`))return;const last=isLast(x.date,x.id),nx=C.next??null;
+  /* al borrar la última, su ciclo queda abierto a la espera de la boleta */
+  if(save('b-msg',o=>{delete o.bills[x.id];if(last)setMain(o,{next:x.date})})){if(editB===x.id)endB();$('cmp').hidden=true;toast('Boleta de '+fm(x.id)+' borrada.',()=>save('b-msg',o=>{o.bills[x.id]=clean(x);if(last)setMain(o,{next:nx})}))}return}
+ endB();editB=x.id;$('bd').open=true;$('b-save').textContent='Guardar cambios';$('b-cancel').hidden=false;const c=v=>v==null?'':String(v).replace('.',',');
+ $('b-month').value=x.id;$('b-date').value=x.date;$('b-read').value=c(x.reading);$('b-m3').value=c(x.m3);$('b-amt').value=x.amount;$('b-due').value=x.due;$('b-paid').value=x.paidOn||'';say('b-msg','Editando la boleta de '+fm(x.id)+'.');$('b-month').focus()};
+$('fo').onsubmit=e=>{e.preventDefault();const v=num($('o-read').value),d=$('o-date').value,nx=$('o-next').value;
  if(v==null||isNaN(v))return say('o-msg','Escribe la lectura solo con números, por ejemplo 3324.',1);
  if(!d||d>today())return say('o-msg','La fecha de la lectura no puede ser futura.',1);
  if(nx&&nx<=d)return say('o-msg','La próxima lectura debe ser posterior a la última.',1);
- if(await save(()=>ref('config','info').set({...I,person:$('o-person').value.trim(),address:$('o-address').value.trim(),company:$('o-company').value.trim()}),'o-msg')&&await save(()=>ref('config','main').set({...C,start:{date:d,value:v},next:nx||null}),'o-msg','')){$('fo').reset();scrollTo(0,0)}};
-$('came').onclick=()=>{const o=model();$('fb').reset();$('bd').open=true;$('b-month').value=(o.next>today()?today():o.next).slice(0,7);const l=B.map(b=>b.id).sort().pop();if(l&&$('b-month').value<=l){const[y,m]=l.split('-').map(Number);$('b-month').value=m>11?y+1+'-01':y+'-'+String(m+1).padStart(2,'0')}
+ if(save('o-msg',o=>{o.config.info={...o.config.info,person:$('o-person').value.trim(),address:$('o-address').value.trim(),company:$('o-company').value.trim()};setMain(o,{start:{date:d,value:v},next:nx||null})},'')){$('fo').reset();scrollTo(0,0)}};
+$('came').onclick=()=>{const o=model();endB();$('bd').open=true;$('b-month').value=(o.next>today()?today():o.next).slice(0,7);const l=B.map(b=>b.id).sort().pop();if(l&&$('b-month').value<=l){const[y,m]=l.split('-').map(Number);$('b-month').value=m>11?y+1+'-01':y+'-'+String(m+1).padStart(2,'0')}
  say('b-msg','Copia los datos de tu boleta. En el cobro no incluyas el saldo anterior.');view('bol');$('bd').scrollIntoView({block:'start'});$('b-date').focus({preventScroll:true})};
-$('fb').onsubmit=async e=>{e.preventDefault();const id=$('b-month').value.trim(),date=$('b-date').value,reading=num($('b-read').value),a=peso($('b-amt').value);let m3=num($('b-m3').value);
+$('fb').onsubmit=e=>{e.preventDefault();const id=$('b-month').value.trim(),date=$('b-date').value,reading=num($('b-read').value),a=peso($('b-amt').value);let m3=num($('b-m3').value);
  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(id))return say('b-msg','Escribe el mes como 2027-01.',1);
  if(Number.isNaN(reading)||Number.isNaN(m3)||isNaN(a))return say('b-msg','Revisa los números de la boleta.',1);
  if(!date||date>today())return say('b-msg','La fecha de lectura no puede ser futura.',1);
- const old=B.find(b=>b.id===id),nx=$('b-next').value;let pv=B.filter(b=>b.id!==id&&b.date<date).sort((x,y)=>x.date<y.date?1:-1)[0];
+ if(id!==editB&&B.some(b=>b.id===id))return say('b-msg',`Ya hay una boleta de ${fm(id)}. Para cambiarla, toca Editar en esa boleta.`,1);
+ const paid=$('b-paid').value||null;if(paid&&paid>today())return say('b-msg','La fecha de pago no puede ser futura.',1);
+ const old=B.find(b=>b.id===editB),nx=$('b-next').value,due=$('b-due').value;let pv=B.filter(b=>b.id!==editB&&b.date<date).sort((x,y)=>x.date<y.date?1:-1)[0];
  if(!pv&&C.start&&C.start.date<date)pv={date:C.start.date,reading:C.start.value};
  if(nx&&nx<=date)return say('b-msg','La próxima lectura debe ser posterior a la de esta boleta.',1);
  if(m3==null){if(reading==null||!pv||pv.reading==null)return say('b-msg','Escribe el consumo en m³: falta una lectura para calcularlo.',1);m3=Math.floor(reading)-Math.floor(pv.reading)}
  if(m3<0)return say('b-msg','La lectura es menor que la de la boleta anterior.',1);
- const doc={...(old?clean(old):{}),date,reading,m3,amount:a,due:$('b-due').value,paidOn:old?old.paidOn||null:null};if(!old||old.date!==date)delete doc.days;
- const es=old?null:estAt(date);if(es)doc.est={m3:es.m3,cost:es.cost};
- if(await save(()=>ref('bills',id).set(doc),'b-msg','Boleta guardada. Empieza un nuevo ciclo.')){$('fb').reset();const t=[];
+ const w=[],s=model().s.filter(x=>!x.bid||x.bid!==editB),lo=s.filter(x=>x.date<date).pop(),hi=s.find(x=>x.date>date),dd=pv?Math.max(1,days(pv.date,date)):30,c=cost(m3);
+ if(reading!=null&&lo&&reading<Math.floor(lo.value))w.push(`la lectura es menor que la del ${fd(lo.date)} (${nf(lo.value,3)})`);
+ if(reading!=null&&hi&&reading>hi.value+1)w.push(`la lectura es mayor que la del ${fd(hi.date)} (${nf(hi.value,3)})`);
+ if(m3/dd>5)w.push(`son ${nf(m3,2)} m³ en ${dd} días`);
+ if(a>c*3||a<c/3)w.push(`el cobro de ${cl(a)} no calza con ${nf(m3,2)} m³, que con tus tarifas serían cerca de ${cl(c)}`);
+ if(due<date)w.push('vence antes de la fecha de lectura');
+ const sig=JSON.stringify([id,date,reading,m3,a,due]);if(w.length&&$('fb').dataset.ok!==sig){$('fb').dataset.ok=sig;return say('b-msg',`Revisa: ${w.join('; ')}. Si está bien, guarda otra vez.`,1)}
+ const doc={...(old?clean(old):{}),date,reading,m3,amount:a,due,paidOn:paid};if(!old||old.date!==date)delete doc.days;
+ const es=old?null:estAt(date);if(es)doc.est={m3:es.m3,cost:es.cost};const from=editB,last=isLast(date,id,from);
+ /* una próxima lectura a menos de 20 días era la de este ciclo, no la del siguiente */
+ if(save('b-msg',o=>{if(from&&from!==id)delete o.bills[from];o.bills[id]=doc;if(nx)setMain(o,{next:nx});else if(last&&C.next&&days(date,C.next)<20)setMain(o,{next:null})},old?'Cambios guardados.':'Boleta guardada. Empieza un nuevo ciclo.')){endB();const t=[];
   if(es){const d=a-es.cost;t.push(`Estimado: ${cl(es.cost)} por ${nf(es.m3)} m³. Boleta: ${cl(a)} por ${nf(m3,2)} m³. ${Math.abs(d)<100?'Coinciden.':'La boleta es '+cl(Math.abs(d))+(d>0?' más alta.':' más baja.')}`);
    if(reading!=null&&reading<Math.floor(es.last))t.push(`Ojo: la boleta marca ${nf(reading,3)}, menos que tu lectura de ${nf(es.last,3)} del ${fd(es.on)}. Revisa el medidor.`)}
   if(reading!=null&&pv&&pv.reading!=null&&Math.abs(Math.floor(reading)-Math.floor(pv.reading)-m3)>=1)t.push(`Ojo: entre las dos lecturas hay ${nf(Math.floor(reading)-Math.floor(pv.reading))} m³, pero la boleta cobra ${nf(m3,2)}.`);
-  $('cmp').hidden=!t.length;$('cmp').textContent=t.join(' ');if(t.length)$('cmp').scrollIntoView({block:'center'});if(nx)await save(()=>ref('config','main').set({...C,next:nx}),'b-msg')}};
-$('pay').onclick=async()=>{const id=payId,b=B.find(x=>x.id===id);if(!b)return;$('pay').disabled=true;
- try{await ref('bills',id).update({paidOn:today()});toast('Boleta de '+fm(id)+' marcada como pagada.',()=>ref('bills',id).update({paidOn:null}))}catch(e){toast('No se pudo guardar. Inténtalo de nuevo.')}$('pay').disabled=false};
+  $('cmp').hidden=!t.length;$('cmp').textContent=t.join(' ');if(t.length)$('cmp').scrollIntoView({block:'center'})}};
+const setPaid=(id,d)=>save('b-msg',o=>{if(o.bills[id])o.bills[id].paidOn=d});
+$('pay').onclick=()=>{const id=payId;if(!id)return;if(setPaid(id,today()))toast('Boleta de '+fm(id)+' marcada como pagada.',()=>setPaid(id,null));else toast('No se pudo guardar.')};
 
-$('fl').onsubmit=async e=>{e.preventDefault();const v=num($('l-val').value);if(v==null||isNaN(v)){$('lres').textContent='Escribe la lectura con decimales, por ejemplo 3330,78.';return}
+$('fl').onsubmit=e=>{e.preventDefault();const v=num($('l-val').value);if(v==null||isNaN(v)){$('lres').textContent='Escribe la lectura con decimales, por ejemplo 3330,78.';return}
  const run=L.at&&L.endAt==null;if(run&&v<L.start){$('lres').textContent='La lectura final no puede ser menor que la inicial.';return}
  if(run&&Date.now()-L.at<6e5){$('lres').textContent='Todavía es muy pronto: espera al menos 10 minutos, idealmente una hora.';return}
- if(await save(()=>ref('config','leak').set(run?{...L,end:v,endAt:Date.now()}:{start:v,at:Date.now()}),'lres'))$('fl').reset()};
-$('lreset').onclick=()=>save(()=>ref('config','leak').set({}),'lres');
+ if(save('lres',o=>{o.config.leak=run?{...L,end:v,endAt:Date.now()}:{start:v,at:Date.now()}}))$('fl').reset()};
+$('lreset').onclick=()=>save('lres',o=>{o.config.leak={}});
 $('fc').addEventListener('input',e=>dirty[e.target.id.slice(2)]=1);
-$('fc').onsubmit=async e=>{e.preventDefault();const o={next:$('c-next').value||null};
+$('fc').onsubmit=e=>{e.preventDefault();const o={next:$('c-next').value||null};
  for(const k of['people','goal','fix','water','sewer','treat']){const v=num($('c-'+k).value);if(Number.isNaN(v)||(v==null&&!['people','goal'].includes(k)))return say('c-msg','Revisa los números: falta uno o está mal escrito.',1);o[k]=v}
- if(await save(()=>ref('config','main').set({...C,...o}),'c-msg','Ajustes guardados.')){for(const k in o)delete dirty[k];render()}};
+ if(save('c-msg',x=>setMain(x,o),'Ajustes guardados.')){for(const k in o)delete dirty[k];render()}};
 
 $('fi').addEventListener('input',e=>dirty['i'+e.target.id.slice(2)]=1);
-$('fi').onsubmit=async e=>{e.preventDefault();const o={};for(const k of['person','address','company','service','meter','obs'])o[k]=$('i-'+k).value.trim();
- if(await save(()=>ref('config','info').set(o),'i-msg','Antecedentes guardados.'))for(const k in o)delete dirty['i'+k]};
+$('fi').onsubmit=e=>{e.preventDefault();const o={};for(const k of['person','address','company','service','meter','obs'])o[k]=$('i-'+k).value.trim();
+ if(save('i-msg',x=>{x.config.info=o},'Antecedentes guardados.'))for(const k in o)delete dirty['i'+k]};
 
 /* informe */
 function facts(o){const b=o.bs.slice(-12),un=o.bs.filter(x=>!x.paidOn),f=[];
@@ -322,7 +349,7 @@ function pdf(){const o=model(),D=new window.jspdf.jsPDF({unit:'mm',format:'a4'})
   head('Boletas');tab(['Mes','Fecha lectura','Lectura','m³','L/día','Cobro','Vence','Estado'],b.map(x=>[fm(x.id),fd(x.date),x.reading==null?'Sin lectura':String(x.reading),nf(x.m3,2),nf(x.lpd),cl(x.amount),fd(x.due),x.paidOn?'Pagada '+fd(x.paidOn):'Pendiente']),{rowPageBreak:'avoid',columnStyles:{3:{halign:'right'},4:{halign:'right'},5:{halign:'right'}}})}
  const c=b.filter(x=>x.est);if(c.length){head('Estimado y boleta');tab(['Mes','Estimado','Boleta','Diferencia'],c.map(x=>[fm(x.id),cl(x.est.cost)+' por '+nf(x.est.m3)+' m³',cl(x.amount)+' por '+nf(x.m3,2)+' m³',(x.amount<x.est.cost?'-':'')+cl(Math.abs(x.amount-x.est.cost))]))}
  const m=manual(o);if(m.length){head('Lecturas anotadas');tab(['Fecha','Lectura (m³)','L/día desde la anterior','Nota'],m.map(r=>{const d=r.p?days(r.p.date,r.date):0;return[fd(r.date),nf(r.value,3),d>0?nf((r.value-r.p.value)*1000/d):'',r.note||'']}))}
- if(L.endAt!=null){head('Última prueba de fugas');tab(null,[['Fecha',new Date(L.endAt).toLocaleDateString('es-CL')],['Duración',nf((L.endAt-L.at)/6e4)+' minutos'],['Avance del medidor',nf((L.end-L.start)*1000)+' litros']],kv)}
+ if(L.endAt!=null){head('Última prueba de fugas');tab(null,[['Fecha',fd(iso(new Date(L.endAt)))],['Duración',nf((L.endAt-L.at)/6e4)+' minutos'],['Avance del medidor',nf((L.end-L.start)*1000)+' litros']],kv)}
  if(info().obs){head('Observaciones');tab(null,[[info().obs]])}
  const n=D.getNumberOfPages();for(let i=1;i<=n;i++){D.setPage(i);D.setFont('helvetica','normal');D.setFontSize(8);D.setTextColor(80,96,125);D.text('Informe personal hecho con datos anotados por el usuario. No reemplaza la boleta oficial.',14,290);D.text(i+' de '+n,196,290,{align:'right'})}
  return D.output('blob')}
@@ -330,14 +357,14 @@ function csv(){const o=model(),q=v=>{let s=String(v??'');if(/^[=+\-@\t]/.test(s)
  return'\ufeff'+[['Informe de consumo de agua',fd(today())],...ants(),info().obs?['Observaciones',info().obs]:null,[],['Tipo','Mes','Fecha','Lectura','Consumo m3','Litros por día','Cobro','Vencimiento','Pagada','Nota'],
  ...o.bs.map(b=>['Boleta',fm(b.id),fd(b.date),n(b.reading),n(b.m3),n(Math.round(b.lpd)),b.amount,fd(b.due),fd(b.paidOn),'']),
  ...manual(o).map(r=>{const d=r.p?days(r.p.date,r.date):0;return['Lectura','',fd(r.date),n(r.value),r.p?n(r.value-r.p.value):'',d>0?n(Math.round((r.value-r.p.value)*1000/d)):'','','','',r.note||'']})].filter(Boolean).map(l=>l.map(q).join(';')).join('\r\n')}
-const out=async(ext,mk)=>{if(!ready)return say('x-msg','Los datos aún no cargan. Espera un momento.',1);
- const alone=!window.claude;if(!dl&&!alone)return say('x-msg','Aquí no se puede guardar este archivo. Usa Informe como imagen o copia el resumen.',1);
- let data;try{data=mk()}catch(e){return say('x-msg','No se pudo crear el archivo. Revisa tu conexión y vuelve a intentarlo.',1)}
- const who=(info().person||'').replace(/[^\p{L}\d ]/gu,'').trim(),filename=('Consumo de agua '+who).trim()+' '+today()+'.'+ext;
- if(alone){const f=new File([data],filename,{type:ext==='pdf'?'application/pdf':'text/csv'});try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;a.click()}say('x-msg','Archivo listo.')}catch(e){say('x-msg','No se compartió el archivo.')}return}
- say('x-msg','Confirma el archivo para continuar.');
- try{await dl.save({filename,data});say('x-msg','Archivo listo. Si no se abrió el menú para compartir, búscalo en Descargas y compártelo desde ahí.')}
- catch(e){say('x-msg',e?.code==='declined'?'No se guardó el archivo.':e?.code==='rate_limited'?'Ya hay una confirmación abierta. Espera un momento.':'Esta app no puede guardar archivos. Usa Informe como imagen o copia el resumen.',e?.code!=='declined')}};
+const phone=()=>matchMedia('(pointer:coarse)').matches;
+const drop=f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();return'descarga'};
+/* abre el menú para compartir; si no existe o falla, descarga. Devuelve ok, no o descarga */
+const give=async f=>{if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return'ok'}catch(e){if(e.name==='AbortError')return'no'}return drop(f)};
+const out=async(ext,mk)=>{if(!ready)return say('x-msg','Tus datos no están disponibles. Vuelve a abrir la app.',1);
+ let data;try{data=mk()}catch(e){return say('x-msg','No se pudo crear el archivo. Vuelve a abrir la app e inténtalo de nuevo.',1)}
+ const who=(info().person||'').replace(/[^\p{L}\d ]/gu,'').trim(),k=await give(new File([data],('Consumo de agua '+who).trim()+' '+today()+'.'+ext,{type:ext==='pdf'?'application/pdf':'text/csv'}));
+ say('x-msg',k==='ok'?'Archivo listo.':k==='no'?'No se compartió el archivo.':'Archivo descargado. Búscalo en Descargas.')};
 $('x-pdf').onclick=()=>out('pdf',pdf);$('x-csv').onclick=()=>out('csv',csv);
 /* imagen: se comparte manteniéndola presionada, sin permiso de descarga */
 function png(){const o=model(),W=1080,b=o.bs.slice(-12),f=facts(o),a=ants(),cv=document.createElement('canvas'),x=cv.getContext('2d'),F='Barlow,system-ui,sans-serif';
@@ -356,35 +383,37 @@ $('x-img').onclick=async()=>{if(!ready)return say('x-msg','Los datos aún no car
 $('x-txt').onclick=async()=>{if(!ready)return say('x-msg','Los datos aún no cargan. Espera un momento.',1);const t=['Consumo de agua al '+fd(today()),...ants().map(x=>x[0]+': '+x[1]),'',...facts(model()).map(x=>x[0]+': '+x[1]),...(info().obs?['','Observaciones: '+info().obs]:[])].join('\n');
  try{await navigator.clipboard.writeText(t);say('x-msg','Resumen copiado. Pégalo en WhatsApp o en un correo.')}catch(e){say('x-msg','No se pudo copiar en este dispositivo.',1)}};
 const view=v=>{document.body.dataset.v=v;for(const b of $('nav').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b){view(b.dataset.v);scrollTo(0,0)}};view('ini');
-(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}})();
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){if(editR){endR();say('r-msg','')}if(editB){endB();say('b-msg','')}view(b.dataset.v);scrollTo(0,0)}};view('ini');
 
 $('ticks').innerHTML=Array.from({length:60},(_,i)=>`<path d="M200 ${i%5?68:68}v${i%5?6:12}" stroke-width="${i%5?1.5:3}" transform="rotate(${i*6} 200 203)"/>`).join('');
 $('digits').innerHTML='';
-const fail=t=>{if(!ready){$('est').textContent='Sin conexión';$('estd').textContent=t}};
-(async()=>{const timer=setTimeout(()=>fail('Tus datos están tardando en cargar. Revisa tu conexión o vuelve a abrir la página.'),12000);
- const none=()=>{clearTimeout(timer);if(!goLocal())fail('Este navegador no permite guardar datos. Sal del modo privado o usa otro navegador.')};
- try{[db,uid]=await Promise.all([window.claude?.use?.('db'),(async()=>{const u=await window.claude?.use?.('user');return u?await u.id():null})()])}catch(e){}
- if(!db||!uid)return none();
- mode='cloud';const bad=()=>{if(mode==='cloud')fail('No se pudieron cargar tus datos. Vuelve a abrir la página.')};
- const sub=n=>db.collection('data/users/'+uid+'/lists/'+n).onSnapshot(s=>{if(mode!=='cloud')return;
-  if(!s.metadata?.fromCache||s.docs.length){put(n,s.docs.map(d=>({...d.data(),id:d.id})));got[n]=1}
-  if(got.readings&&got.bills&&got.config){ready=true;clearTimeout(timer);render()}},bad);
- ['readings','bills','config'].forEach(sub)})();
+const fail=(h,t)=>{ready=false;$('est').textContent=h;$('estd').textContent=t};
+const start=()=>{let raw;try{raw=localStorage.getItem(KEY);localStorage.setItem(KEY+'-x','1');localStorage.removeItem(KEY+'-x')}catch(e){return fail('Sin memoria','Este navegador no permite guardar datos. Sal del modo privado o usa otro navegador.')}
+ let o;try{o=load()}catch(e){return fail('Datos dañados','Los datos guardados en este teléfono están dañados. Ve a Informe y recupera tu copia de seguridad.')}use(o)};
+start();
 /* copia de seguridad */
-$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,date:today(),...box})],{type:'application/json'}));a.download='Copia control de agua '+today()+'.json';a.click();say('k-msg','Copia guardada en tus descargas. Envíala a tu correo para no perderla.')};
-let pend=null;const D8=/^\d{4}-\d{2}-\d{2}$/,N=x=>typeof x==='number'&&isFinite(x),
- good=j=>j&&j.app===KEY&&['readings','bills','config'].every(n=>j[n]&&typeof j[n]==='object')&&Object.values(j.readings).every(x=>D8.test(x.date)&&N(x.value))&&Object.entries(j.bills).every(([k,b])=>/^\d{4}-\d{2}$/.test(k)&&D8.test(b.date)&&D8.test(b.due)&&N(b.m3)&&N(b.amount)&&(b.reading==null||N(b.reading))&&(!b.paidOn||D8.test(b.paidOn))&&(b.days==null||N(b.days))&&(!b.est||N(b.est.m3)&&N(b.est.cost)))&&(c=>!c||['fix','water','sewer','treat','people','goal'].every(k=>c[k]==null||N(c[k]))&&(!c.next||D8.test(c.next))&&(!c.start||D8.test(c.start.date)&&N(c.start.value)))(j.config.main);
-const restore=()=>{for(const n in box)box[n]=pend[n];pend=null;$('rok').hidden=true;for(const n in box)flush(n);dirty={};render();say('k-msg','Datos recuperados.');toast('Datos recuperados.')};
-$('rest').onclick=$('rest0').onclick=()=>$('rfile').click();$('rok').onclick=restore;
+$('bk').onclick=async()=>{let t;try{t=JSON.stringify({app:KEY,date:today(),...load()})}catch(e){return say('k-msg','No se pudo crear la copia: los datos están dañados.',1)}
+ const f=new File([t],'Copia WaterControl '+today()+'.json',{type:'application/json'}),k=phone()?await give(f):drop(f);
+ say('k-msg',k==='no'?'No se guardó la copia.':k==='ok'?'Revisa que la copia haya llegado al lugar que elegiste.':'Revisa que el archivo “'+f.name+'” esté en tus descargas y envíalo a tu correo para no perderlo.',k==='no')};
+let pend=null;const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),opt=(v,f)=>v==null||f(v),N=x=>typeof x==='number'&&isFinite(x)&&x>=0,S=x=>typeof x==='string',D=x=>S(x)&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&add(x,0)===x;
+const valid=j=>obj(j)&&j.app===KEY&&['readings','bills','config'].every(n=>obj(j[n]))
+ &&Object.values(j.readings).every(x=>obj(x)&&D(x.date)&&N(x.value)&&opt(x.note,S))
+ &&Object.entries(j.bills).every(([k,b])=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)&&obj(b)&&D(b.date)&&(D(b.due)||!b.due&&!!b.paidOn)&&N(b.m3)&&N(b.amount)&&opt(b.reading,N)&&opt(b.paidOn,D)&&opt(b.days,N)&&opt(b.est,e=>N(e.m3)&&N(e.cost)))
+ &&opt(j.config.main,c=>obj(c)&&['fix','water','sewer','treat','people','goal'].every(k=>opt(c[k],N))&&opt(c.next,D)&&opt(c.start,s=>D(s.date)&&N(s.value)))
+ &&opt(j.config.info,i=>obj(i)&&Object.values(i).every(v=>opt(v,S)))
+ &&opt(j.config.leak,l=>obj(l)&&(l.at==null||N(l.at)&&N(l.start)&&(l.endAt==null||N(l.endAt)&&N(l.end))));
+const good=j=>{try{return valid(j)}catch(e){return false}};
+const restore=at=>{const o={readings:pend.readings,bills:pend.bills,config:pend.config};let old;try{old=localStorage.getItem(KEY);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){return say(at,'No se pudo recuperar: el teléfono no tiene espacio o bloquea los datos de esta app.',1)}
+ pend=null;$('rok').hidden=true;dirty={};endR();endB();use(o);say('k-msg','Datos recuperados.');toast('Datos recuperados.',()=>{try{old==null?localStorage.removeItem(KEY):localStorage.setItem(KEY,old);dirty={};start();say('k-msg','')}catch(e){return false}})};
+$('rest').onclick=$('rest0').onclick=()=>$('rfile').click();$('rok').onclick=()=>restore('k-msg');
 $('rfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const at=$('ob').hidden?'k-msg':'o-msg';let j=null;try{j=JSON.parse(await f.text())}catch(_){}
- if(!good(j))return say(at,'Ese archivo no es una copia válida de esta app.',1);pend=j;
- if($('ob').hidden){$('rok').hidden=false;say('k-msg','La copia es del '+(D8.test(j.date)?fd(j.date):'')+'. Reemplazará lo que tienes ahora en este teléfono.')}else restore()};
+ pend=null;$('rok').hidden=true;if(!good(j))return say(at,'Ese archivo no es una copia válida de esta app.',1);pend=j;
+ if($('ob').hidden){$('rok').hidden=false;say('k-msg','La copia '+(D(j.date)?'es del '+fd(j.date):'no indica su fecha')+'. Reemplazará lo que tienes ahora en este teléfono.')}else restore(at)};
 /* instalación */
 const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);let ask=null;
 if(!inst&&ios)$('ltx').textContent='Antes de empezar, instala la app: en Safari toca Compartir y luego Agregar a inicio. Ábrela desde ese ícono para no perder tus datos.';
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});$('inst').onclick=async()=>{if(ask){ask.prompt();await ask.userChoice;ask=null;$('inst').hidden=true}};
-navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{if(ready&&L.at&&L.endAt==null)leak()},30000);
 }</script>
 </body></html>
