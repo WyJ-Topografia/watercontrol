@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="description" content="Anota las lecturas de tu medidor de agua, estima tu próxima boleta y comparte tu informe.">
 <meta name="theme-color" content="#0b4fd0"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WaterControl">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fuentes/barlow-400.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fuentes/barlow-500.woff2) format("woff2")}
@@ -37,16 +37,16 @@ button.t{background:none;color:var(--bar);padding:8px 10px;font-size:15px}button
 @media(max-width:600px){#hero .in{grid-template-columns:minmax(0,1fr)}#meter{max-width:210px}}
 </style>
 <style>#ob{background:var(--blue);color:#fff}#ob form{background:var(--panel);color:var(--ink);padding:20px 16px;border-radius:8px;margin-top:18px}#ob .muted{color:#dbe7ff;max-width:60ch}#ob form .muted{color:var(--soft);margin:12px 0}#loc{background:#ffd15c;color:#0a1a38;padding:10px max(5vw,16px);font-size:15px}#loc[hidden]{display:none}#inst{background:#0a1a38;margin:6px 0 0}#inst[hidden]{display:none}</style>
-<p id="loc" hidden><span id="ltx">Tus datos quedan solo en este equipo. Guarda una copia de seguridad cada mes, desde Informe.</span> <button id="inst" hidden>Instalar la app</button></p>
+<p id="loc" hidden><span id="ltx">Tus datos quedan solo en este equipo. Guarda una copia de seguridad cada mes.</span> <button id="inst" hidden>Instalar la app</button></p>
 <section id="ob" class="band" hidden><div class="in"><h1>Empieza tu control de agua</h1><p class="muted">Ten a mano tu última boleta. Tus datos no salen de este equipo, salvo cuando tú compartes un informe.</p>
 <form id="fo"><div class="f">
-<label>Tu nombre<input id="o-person" maxlength="90" autocomplete="name" required></label>
-<label>Dirección<input id="o-address" maxlength="120" autocomplete="street-address" required></label>
-<label>Lectura actual de tu última boleta<input id="o-read" inputmode="decimal" autocomplete="off" required></label>
+<label class="w">Tu nombre<input id="o-person" maxlength="90" autocomplete="name" required></label>
+<label class="w">Dirección<input id="o-address" maxlength="120" autocomplete="street-address" required></label>
+<label>Lectura de tu última boleta<input id="o-read" inputmode="decimal" autocomplete="off" required></label>
 <label>Fecha de esa lectura<input id="o-date" type="date" required></label>
-<label>Próxima lectura (si aparece)<input id="o-next" type="date"></label>
-<label>Empresa de agua<input id="o-company" maxlength="60"></label></div>
-<p class="muted">La estimación parte con las tarifas de Nueva Atacama en Copiapó de julio de 2026. Si tu empresa es otra, cámbialas en Ajustes.</p>
+<label>Próxima lectura (opcional)<input id="o-next" type="date"></label>
+<label>Empresa de agua (opcional)<input id="o-company" maxlength="60"></label></div>
+<p class="muted">La estimación parte con las tarifas de Nueva Atacama en Copiapó de julio de 2026. Si tu empresa es otra, cámbialas después en Tarifas y ajustes.</p>
 <button>Empezar</button> <button type="button" class="t" id="rest0">Ya tengo una copia</button><p class="msg" id="o-msg" role="status"></p></form></div></section>
 <header id="hero" class="band"><div class="in">
 <div class="ti"><h1>WaterControl</h1><p id="who"></p></div>
@@ -61,14 +61,15 @@ button.t{background:none;color:var(--bar);padding:8px 10px;font-size:15px}button
 <text id="serie" x="200" y="222" text-anchor="middle" font-size="14" fill="#44526e"></text>
 <circle cx="200" cy="275" r="40" fill="none" stroke="#0a1a38" stroke-width="2"/><g id="needle"><path d="M200 241l6 34h-12z" fill="#d3221a"/><circle cx="200" cy="275" r="7" fill="#d3221a"/></g>
 </svg>
-<div>
-<p>Próxima boleta estimada</p><p class="big" id="est">…</p><p id="estd" class="muted">Cargando tus lecturas…</p>
+<div class="dat">
+<p class="el">Próxima boleta estimada</p><p class="big" id="est">…</p><p id="estd" class="muted">Cargando tus lecturas…</p>
 <div id="kpi"></div>
-<form id="fr"><div class="f">
-<label>Lectura del medidor (m³)<input id="r-val" inputmode="decimal" autocomplete="off" required></label>
+<button id="r-open" class="mv">Anotar lectura</button>
+<form id="fr"><div class="sh mv"><h2 id="r-tit">Anotar lectura</h2><button type="button" class="t" id="r-close">Cerrar</button></div><p id="r-hint" class="muted mv"></p><div class="f">
+<label class="w">Lectura del medidor (m³)<input id="r-val" inputmode="decimal" autocomplete="off" required></label>
 <label>Fecha (vacía = hoy)<input id="r-date" type="date"></label>
 <label>Nota<input id="r-note" maxlength="80" placeholder="Opcional"></label>
-<button id="r-save">Guardar lectura</button><button type="button" class="t" id="r-cancel" hidden>Cancelar edición</button></div>
+<button id="r-save" class="w">Guardar lectura</button><button type="button" class="t" id="r-cancel" hidden>Cancelar edición</button></div>
 <p class="msg" id="r-msg" role="status">Incluye los números rojos: son los decimales.</p></form>
 <button id="came">Llegó la boleta: anotar lo que dice</button>
 </div></div></header>
@@ -82,37 +83,39 @@ button.t{background:none;color:var(--bar);padding:8px 10px;font-size:15px}button
 <style>
 .row{display:grid;grid-template-columns:72px minmax(0,1fr) 84px 176px 150px;gap:4px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .row .m{font-weight:600}.row i{display:block;height:16px;background:var(--bar);border-radius:0 3px 3px 0;min-width:2px}.row i.hi{background:var(--red)}
-.row small{font-size:14px;color:var(--soft);display:block}.row .e{display:flex;justify-content:end}.row .a{text-align:right;font-weight:600}.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:end;margin-bottom:16px}
+.row small{font-size:14px;color:var(--soft);display:block}.row .e{display:flex;justify-content:end}.row .pe,button.mas{display:none}#reads .acc{display:flex}.row .a{text-align:right;font-weight:600}.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:end;margin-bottom:16px}
 details{margin-top:20px;border:1px solid var(--line);border-radius:8px;padding:4px 16px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--bar)}details form{padding-bottom:12px}
+details.ac{margin:0;border:0;padding:0;border-radius:0}details.ac summary{justify-content:space-between}details.ac summary::after,button.mas::after{content:"";width:9px;height:9px;border:solid var(--bar);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);margin-right:8px;flex:none}details.ac[open]>summary::after,.on>button.mas::after{transform:translateY(3px) rotate(225deg)}details.ac summary{gap:10px;margin-bottom:6px}details.ac summary h2{color:var(--ink);margin:0!important}
+.mv{display:none}.al1{display:block}
 .due{color:var(--red);font-weight:600}#cmp{margin-top:20px;padding:16px;border-radius:8px;background:var(--cmp);font-size:18px}#cmp[hidden]{display:none}
 @media(max-width:600px){.row{grid-template-columns:58px minmax(0,1fr) auto}.row .s{grid-column:2}.row .e{grid-column:3;display:grid;justify-items:end}}
 </style>
 <section id="bol" class="band"><div class="in">
 <div class="head"><div><h2>Boletas</h2><p class="muted" id="bsum"></p></div></div>
-<div id="bills"></div>
+<div id="bills"></div><button class="t mv" id="b-all" hidden></button>
 <p id="cmp" role="status" hidden></p><details id="bd"><summary>Anotar lo que dice la boleta</summary><form id="fb"><div class="f">
 <label>Mes de la boleta<input id="b-month" type="month" placeholder="2027-01" required></label>
 <label>Fecha de lectura<input id="b-date" type="date" required></label>
 <label>Lectura actual<input id="b-read" inputmode="decimal" autocomplete="off"></label>
-<label>Consumo (m³)<input id="b-m3" inputmode="decimal" autocomplete="off" placeholder="Se calcula solo"></label>
 <label>Cobro del mes ($)<input id="b-amt" inputmode="numeric" autocomplete="off" required></label>
 <label>Vencimiento<input id="b-due" type="date" required></label>
 <label>Próxima lectura<input id="b-next" type="date"></label>
-<label>Fecha de pago (vacía = pendiente)<input id="b-paid" type="date"></label>
-<button id="b-save">Guardar boleta</button><button type="button" class="t" id="b-cancel" hidden>Cancelar edición</button></div><p class="msg" id="b-msg" role="status">Anota el cobro sin el saldo anterior, para no sumarlo dos veces.</p></form></details>
+</div><details class="ac" id="d-mas"><summary>Consumo y pago (opcional)</summary><div class="f"><label>Consumo (m³)<input id="b-m3" inputmode="decimal" autocomplete="off" placeholder="Se calcula solo"></label>
+<label>Fecha de pago<input id="b-paid" type="date"></label></div></details><div class="f">
+<button id="b-save" class="w">Guardar boleta</button><button type="button" class="t" id="b-cancel" hidden>Cancelar edición</button></div><p class="msg" id="b-msg" role="status">Anota el cobro sin el saldo anterior, para no sumarlo dos veces.</p></form></details>
 </div></section>
 
 <style>
 #low{background:var(--low)}#low .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:36px 56px}
-#reads .r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;border-top:1px solid var(--lowl);padding:6px 0}
+#reads .r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--lowl);padding:6px 0}
 #reads small{display:block;color:var(--soft);font-size:14px}#reads .r b{font:700 22px "Barlow Condensed",sans-serif}
 #low h2{margin-bottom:10px}#low ol{padding-left:20px;margin:0 0 14px}#lres{font-size:18px;font-weight:600;margin-top:12px}
 </style>
 <section id="low" class="band"><div class="in">
-<div><h2>Tus lecturas</h2><div id="reads"></div></div>
-<div><h2>Prueba de fugas</h2><ol><li>Cierra todas las llaves y no uses agua.</li><li>Anota el medidor y empieza.</li><li>Espera al menos una hora y anótalo otra vez.</li></ol>
+<div><h2>Tus lecturas</h2><button id="r-open2" class="mv">Anotar lectura</button><div id="reads"></div><button class="t mv" id="l-all" hidden></button></div>
+<details class="ac" id="d-lk"><summary><h2>Prueba de fugas</h2></summary><ol><li>Cierra todas las llaves y no uses agua.</li><li>Anota el medidor y empieza.</li><li>Espera al menos una hora y anótalo otra vez.</li></ol>
 <form id="fl"><div class="f"><label><span id="llab">Lectura inicial</span><input id="l-val" inputmode="decimal" autocomplete="off" required></label><button id="lbtn">Empezar prueba</button></div></form>
-<p id="lres" role="status"></p><button class="t" id="lreset" hidden>Hacer otra prueba</button></div>
+<p id="lres" role="status"></p><button class="t" id="lreset" hidden>Hacer otra prueba</button></details>
 </div></section>
 
 <style>
@@ -122,20 +125,20 @@ textarea{display:block;width:100%;min-height:80px;margin-top:4px;padding:10px 12
 #shot{width:100%;height:auto;border:1px solid var(--line);margin-top:8px;-webkit-touch-callout:default}#shot[hidden]{display:none}#pv{list-style:none;margin:12px 0 0;padding:0}#pv li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:7px 0}#pv b{text-align:right}
 </style>
 <section id="inf" class="band"><div class="in g">
-<div><h2>Informe para compartir</h2><p class="muted">Se arma con los datos de este momento: antecedentes, resumen, boletas, lecturas y última prueba de fugas.</p><ul id="pv"></ul>
-<div class="b"><button id="x-pdf">Compartir informe PDF</button><button id="x-img" class="o">Informe como imagen</button><button id="x-csv" class="o">Planilla para Excel (CSV)</button><button id="x-txt" class="o">Copiar resumen para WhatsApp</button></div><p class="msg" id="x-msg" role="status"></p><img id="shot" alt="Informe de consumo de agua" hidden></div>
-<form id="fi"><h2>Antecedentes</h2><p class="muted" style="margin-bottom:12px">Aparecen en el informe. Deja vacío lo que no quieras compartir.</p><div class="f">
-<label>Nombre<input id="i-person" maxlength="90"></label>
-<label>Dirección<input id="i-address" maxlength="120"></label>
+<div><h2>Informe para compartir</h2><p class="muted pcx">Se arma con los datos de este momento: antecedentes, resumen, boletas, lecturas y última prueba de fugas.</p><ul id="pv"></ul>
+<div class="b"><button id="x-pdf">Compartir informe PDF</button></div><details class="ac" id="d-fmt"><summary>Otros formatos</summary><div class="b"><button id="x-img" class="o">Informe como imagen</button><button id="x-csv" class="o">Planilla para Excel (CSV)</button><button id="x-txt" class="o">Copiar resumen para WhatsApp</button></div></details><p class="msg" id="x-msg" role="status"></p><img id="shot" alt="Informe de consumo de agua" hidden></div>
+<details class="ac" id="d-fi"><summary><h2>Mis datos</h2></summary><form id="fi"><p class="muted" style="margin-bottom:12px">Aparecen en el informe. Deja vacío lo que no quieras compartir.</p><div class="f">
+<label class="w">Nombre<input id="i-person" maxlength="90"></label>
+<label class="w">Dirección<input id="i-address" maxlength="120"></label>
 <label>Empresa<input id="i-company" maxlength="60"></label>
 <label>N° de servicio<input id="i-service" maxlength="30"></label>
 <label>N° de medidor<input id="i-meter" maxlength="30"></label></div>
 <label style="margin:12px 0">Observaciones<textarea id="i-obs" maxlength="600" placeholder="Por ejemplo: se reparó el WC el 12 de noviembre"></textarea></label>
-<button>Guardar antecedentes</button><p class="msg" id="i-msg" role="status"></p></form>
+<button>Guardar antecedentes</button><p class="msg" id="i-msg" role="status"></p></form></details>
 </div></section>
-<section id="cop" class="band" style="padding-top:0"><div class="in"><h2>Copia de seguridad</h2><p class="muted" style="margin:6px 0 14px">Guarda todos tus datos en un archivo para recuperarlos si cambias de teléfono. No es el informe para compartir.</p>
-<button id="bk">Guardar copia</button> <button class="o" id="rest">Recuperar copia</button><input id="rfile" type="file" accept=".json,application/json" hidden aria-label="Archivo de copia"><p class="msg" id="k-msg" role="status"></p><button id="rok" hidden>Reemplazar mis datos con la copia</button></div></section>
-<section id="aju" class="band"><div class="in"><h2>Ajustes</h2><p class="muted" style="margin:6px 0 16px">Actualiza las tarifas cuando cambien en tu boleta: de ellas depende la estimación.</p>
+<section id="cop" class="band" style="padding-top:0"><div class="in"><details class="ac" id="d-cop"><summary><h2>Copia de seguridad</h2></summary><p class="muted" style="margin:6px 0 14px">Guarda todos tus datos en un archivo para recuperarlos si cambias de teléfono. No es el informe para compartir.</p>
+<button id="bk">Guardar copia</button> <button class="o" id="rest">Recuperar copia</button><input id="rfile" type="file" accept=".json,application/json" hidden aria-label="Archivo de copia"><p class="msg" id="k-msg" role="status"></p><button id="rok" hidden>Reemplazar mis datos con la copia</button></details></div></section>
+<section id="aju" class="band"><div class="in"><details class="ac" id="d-aju"><summary><h2>Tarifas y ajustes</h2></summary><p class="muted" style="margin:6px 0 16px">Actualiza las tarifas cuando cambien en tu boleta: de ellas depende la estimación.</p>
 <form id="fc"><div class="f">
 <label>Próxima lectura<input id="c-next" type="date"></label>
 <label>Personas en la casa<input id="c-people" inputmode="numeric"></label>
@@ -144,15 +147,40 @@ textarea{display:block;width:100%;min-height:80px;margin-top:4px;padding:10px 12
 <label>Agua potable ($/m³)<input id="c-water" inputmode="decimal"></label>
 <label>Alcantarillado ($/m³)<input id="c-sewer" inputmode="decimal"></label>
 <label>Tratamiento ($/m³)<input id="c-treat" inputmode="decimal"></label>
-<button>Guardar ajustes</button></div><p class="msg" id="c-msg" role="status"></p></form></div></section>
+<button>Guardar ajustes</button></div><p class="msg" id="c-msg" role="status"></p></form></details></div></section>
 
-<style>#nav{display:none}
+<style>#nav{display:none}#nav svg{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:640px){body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 #nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:2;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 #nav button{background:none;color:var(--soft);border-radius:0;min-height:60px;padding:6px 2px;font-size:15px;border-top:4px solid transparent}#nav button[aria-current=page]{color:var(--bar);border-color:var(--bar)}
 body[data-v=ini] :is(#bol,#low,#inf,#cop,#aju),body[data-v=bol] :is(#hero,#ob,#al,#low,#inf,#cop,#aju),body[data-v=lec] :is(#hero,#ob,#al,#bol,#inf,#cop,#aju),body[data-v=inf] :is(#hero,#ob,#al,#bol,#low){display:none}
+
+button.mv,p.mv{display:block}.sh.mv{display:flex}[hidden].mv{display:none!important}.pcx,#pv,#who{display:none}
+button,input,summary,.row{touch-action:manipulation}
+.band{padding:18px 16px}h1{font-size:26px}h2{font-size:26px}.f{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}.f .w{grid-column:1/-1}input{padding:8px 10px}
+/* Inicio: todo en una pantalla */
+#hero{min-height:0;padding-top:calc(14px + env(safe-area-inset-top,0px))}#hero .in{grid-template-columns:minmax(0,1fr) 132px;gap:0 12px;align-items:start}#hero .ti h1{font-size:20px}
+#hero .dat{display:contents}#hero .ti,#kpi,#r-open,#came{grid-column:1/-1}#meter{grid-column:2;grid-row:2/5;max-width:132px;margin:0;align-self:center}
+#hero .el{grid-column:1;grid-row:2;margin-top:12px;font-size:15px}#est{grid-column:1;grid-row:3;font-size:clamp(38px,13vw,52px)!important}#estd{grid-column:1;grid-row:4;font-size:14px}.estx{display:none}
+#kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 16px}#kpi span{font-size:13px;line-height:1.3;color:#dbe7ff}#kpi b{font-size:22px;line-height:1.2;color:#fff}#kpi span:nth-child(n+4){display:none}
+#r-open{background:#fff;color:#0b4fd0;min-height:56px;font-size:19px}#came{background:none;color:#fff;border:2px solid #fff;margin-top:10px}
+#al.band{padding-block:12px}#al p{font-size:15px;flex-basis:180px}#al.ok{display:none}
+/* Anotar lectura: pantalla propia, arriba, para que el teclado no la tape */
+#fr{display:none}body.sheet #fr{display:block;position:fixed;inset:0;z-index:4;overflow:auto;border-radius:0;background:var(--bg);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 16px}body.sheet{overflow:hidden}
+.sh{justify-content:space-between;align-items:center}#fr .muted{color:var(--soft);margin:4px 0 14px}#r-val{font:700 34px "Barlow Condensed",sans-serif;min-height:64px}#r-save{min-height:56px;font-size:18px}#r-cancel{display:none}
+/* Boletas y lecturas: una línea por fila, el detalle al tocar */
+#bol .in,#low .in>div{display:flex;flex-direction:column}#bol .head{margin-bottom:10px}#bd{order:-1;margin:0 0 14px}#bol .head{order:-2}#cmp{order:-1;margin:0 0 14px}
+#bd>summary{justify-content:center;background:var(--blue);color:#fff;border-radius:6px;min-height:52px;list-style:none}#bd{border:0;padding:0}#bd[open]>summary{margin-bottom:12px}summary::-webkit-details-marker{color:var(--soft)}
+.row{grid-template-columns:50px minmax(0,1fr) auto 44px;gap:0 10px;padding:6px 0}.row i{height:10px}.row .s,.row .e{display:none}.row.on .s{display:block;grid-column:2/-1;grid-row:2;padding-top:4px}.row.on .e{display:flex;grid-column:1/-1;grid-row:3;justify-content:flex-end}
+.row .pe{display:block;color:var(--red);font-weight:600}
+#reads .r{grid-template-columns:minmax(0,1fr) 44px}#reads .r .acc{display:none}#reads .r.on .acc{display:flex;grid-column:1/-1;justify-content:flex-end}
+button.mas{display:flex;align-items:center;justify-content:flex-end;background:none;padding:0}.row.on .pe{display:none}body.new #nav{display:none}body.new{padding-bottom:env(safe-area-inset-bottom,0px)}
+#bills:not(.all) .row:nth-child(n+7),#reads:not(.all) .r:nth-child(n+6){display:none}
+#low .in{gap:10px}#r-open2{min-height:52px;margin-bottom:12px}details.ac{border-top:1px solid var(--line)}details.ac summary{min-height:56px;margin:0}details.ac summary h2{font-size:21px}details.ac[open]{padding-bottom:14px}
+#inf .g{gap:14px}#cop,#aju{padding-block:0}#inf{padding-bottom:0}#inf .b{margin-top:10px}#d-mas{margin:10px 0}#ob form{padding:14px 12px;margin-top:12px}#ob form .muted{font-size:14px;margin:10px 0}#fo button{width:100%}
+body:not([data-v=inf]) footer{display:none}footer.band{padding-top:18px!important;font-size:14px}
 #toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}}</style>
-<nav id="nav" aria-label="Secciones"><button data-v="ini">Inicio</button><button data-v="bol">Boletas</button><button data-v="lec">Lecturas</button><button data-v="inf">Informe</button></nav>
+<nav id="nav" aria-label="Secciones"><button data-v="ini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9v12h14V9"/></svg>Inicio</button><button data-v="bol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/></svg>Boletas</button><button data-v="lec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/></svg>Lecturas</button><button data-v="inf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>Más</button></nav>
 <footer class="band muted" style="padding-top:0"><div class="in">App independiente: no pertenece a ninguna empresa de agua. Los montos son estimaciones.</div></footer>
 <style>#toast{z-index:3;position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:#0a1a38;color:#fff;border:1px solid #5469a0;border-radius:8px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}#toast[hidden]{display:none}#toast button{background:none;color:#ffd15c}
 @media print{#nav,#toast,#loc{display:none!important}.row,.r,#hero,#pv li,form{break-inside:avoid}body{padding:0!important}}</style>
@@ -171,7 +199,7 @@ const nf=(n,k=0)=>Number(n).toLocaleString('es-CL',{maximumFractionDigits:k,useG
 const num=s=>{s=String(s).trim().replace(/\s|\$/g,'').replace(/\.-$/,'');if(!s)return null;if(/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');return/^\d+(\.\d+)?$/.test(s)?+s:NaN};
 const peso=s=>{const n=num(s);return n==null?NaN:Math.round(n)};
 const floor=x=>Math.floor(x+1e-9);
-let R=[],B=[],C={},L={},I={},editR=null,editB=null,undo=null,tt,ready=false,payId=null,dirty={};
+let R=[],B=[],C={},L={},I={},editR=null,editB=null,undo=null,deep=false;const small=matchMedia('(max-width:640px)');let tt,ready=false,payId=null,dirty={};
 const info=()=>({meter:C.meter||'',...I});
 const cfg=()=>({fix:1118,water:2577.77,sewer:581.73,treat:413.96,...C});
 const cost=m=>{const c=cfg();return c.fix+m*(c.water+c.sewer+c.treat)};
@@ -202,36 +230,44 @@ function render(){
  $('digits').innerHTML=[...str].map((x,i)=>{const X=200-7*32/2+i*32,red=i>4;return`<rect x="${X+1}" y="142" width="30" height="50" rx="3" fill="${red?'#d3221a':'#0a1a38'}"/><text x="${X+16}" y="180" fill="#fff">${x}</text>`}).join('');
  $('needle').setAttribute('transform',`rotate(${(v*10%1)*360} 200 275)`);$('serie').textContent=info().meter?'N° '+info().meter:'';
  $('meter').setAttribute('aria-label','Medidor de agua, última lectura '+nf(v,2)+' metros cúbicos');
- $('ob').hidden=!!o.base;$('hero').hidden=$('al').hidden=!o.base;$('who').textContent=[info().person,info().address].filter(Boolean).join(', ');
+ $('ob').hidden=!!o.base;document.body.classList.toggle('new',!o.base);$('hero').hidden=$('al').hidden=!o.base;$('who').textContent=[info().person,info().address].filter(Boolean).join(', ');
  if(!o.base){}
  else if(o.wait){$('est').textContent='Falta una lectura';$('estd').textContent=`Partes en ${nf(o.base.reading,3)} m³ al ${fd(o.base.date)}. Anota lo que marca hoy el medidor para estimar tu boleta.`;$('kpi').innerHTML=''}
  else{
   $('est').textContent=cl(o.cost);
-  $('estd').textContent=`${nf(o.m3)} m³ al ${fd(o.next)}, ${o.now?'si sigues al ritmo actual':'según el ritmo de tu última boleta'}. No incluye intereses ni deudas.`;
+  $('estd').innerHTML=`${nf(o.m3)} m³ al ${fd(o.next)}<span class="estx">, ${o.now?'si sigues al ritmo actual':'según el ritmo de tu última boleta'}. No incluye intereses ni deudas.</span>`;
   const k=[[nf(o.lpd)+' L/día',o.now?'desde el '+fd(o.base.date):'en la última boleta']];if(o.now)k.push([nf(o.used,2)+' m³','usados, día '+o.dd+' de '+o.len]);if(o.usual)k.push([nf(o.usual)+' L/día','tu nivel habitual']);
   if(c.people>0)k.push([nf(o.lpd/c.people)+' L/día','por persona']);
   if(c.goal>0)k.push([nf(o.used,1)+' de '+nf(c.goal,1)+' m³','de tu meta de este ciclo']);
   $('kpi').innerHTML=k.map(x=>`<span><b>${x[0]}</b>${x[1]}</span>`).join('')}
  const un=o.bs.filter(b=>!b.paidOn).sort((a,b)=>a.due<b.due?-1:1)[0];payId=un?un.id:null;
  const hi=o.base&&o.now&&o.bs.length>2&&o.lpd>o.usual*1.4,over=c.goal>0&&o.m3>c.goal;
- let a=[];if(o.base&&t>=o.next)a.push('Ya pasó la fecha de lectura. Cuando llegue la boleta, anota lo que dice.');if(hi)a.push(`Consumo alto: ${nf((o.lpd/o.usual-1)*100)}% sobre lo habitual. Haz la prueba de fugas.`);
- if(over)a.push(`A este ritmo pasarías tu meta en ${nf(o.m3-c.goal,1)} m³.`);
+ let a=[];if(hi)a.push(`Consumo alto: ${nf((o.lpd/o.usual-1)*100)}% sobre lo habitual. Haz la prueba de fugas.`);
  if(un)a.push(`Boleta de ${fm(un.id)} por ${cl(un.amount)}: ${un.due<t?'venció':'vence'} el ${fd(un.due)}.`);
- if(!a.length)a.push(o.base?'Todo al día y sin alzas de consumo.':'Aún no hay boletas.');
- $('altxt').textContent=a.join(' ');$('al').className='band'+(hi||over||(un&&un.due<t)?' bad':'');$('pay').hidden=!un;
+ if(o.base&&t>=o.next)a.push('Ya pasó la fecha de lectura. Cuando llegue la boleta, anótala.');
+ if(over)a.push(`A este ritmo pasarías tu meta en ${nf(o.m3-c.goal,1)} m³.`);
+ const calm=!a.length;if(calm)a.push(o.base?'Todo al día y sin alzas de consumo.':'Aún no hay boletas.');
+ $('altxt').innerHTML=a.map(x=>`<span class="al1">${esc(x)}</span>`).join(' ');$('al').className='band'+(hi||over||(un&&un.due<t)?' bad':'')+(calm?' ok':'');$('pay').hidden=!un;
  const yr=o.bs.slice(-12),mx=Math.max(1,...yr.map(b=>b.lpd));
  $('bsum').textContent=yr.length?`Últimas ${yr.length}: ${nf(yr.reduce((s,b)=>s+b.m3,0))} m³ y ${cl(yr.reduce((s,b)=>s+b.amount,0))}. La barra muestra litros por día.`:'Cuando llegue tu próxima boleta, anótala aquí y la comparas con lo estimado.';
- $('bills').innerHTML=[...o.bs].reverse().map(b=>`<div class="row"><span class="m">${esc(fm(b.id))}</span><div><i class="${o.bs.length>2&&b.lpd>o.usual*1.4?'hi':''}" style="width:${Math.min(100,b.lpd/mx*100)}%"></i><small>${nf(b.lpd)} L/día, ${nf(b.m3,2)} m³</small></div><span class="a">${cl(b.amount)}</span><small class="s">${b.reading!=null?'Lectura '+esc(b.reading):'Sin lectura'}, ${fd(b.date)}<br>${b.paidOn?'Pagada '+fd(b.paidOn):`<span class="due">Pendiente</span>, vence ${fd(b.due)}`}${b.est?`<br>Estimado ${cl(b.est.cost)}`:''}</small><span class="e"><button class="t" data-b="${esc(b.id)}" aria-label="Editar boleta de ${esc(fm(b.id))}">Editar</button><button class="t" data-bx="${esc(b.id)}" aria-label="Borrar boleta de ${esc(fm(b.id))}">Borrar</button></span></div>`).join('');
+ $('bills').innerHTML=[...o.bs].reverse().map(b=>`<div class="row"><span class="m">${esc(fm(b.id))}</span><div><i class="${o.bs.length>2&&b.lpd>o.usual*1.4?'hi':''}" style="width:${Math.min(100,b.lpd/mx*100)}%"></i><small>${nf(b.lpd)} L/día, ${nf(b.m3,2)} m³</small></div><span class="a">${cl(b.amount)}${b.paidOn?'':'<small class="pe">Pendiente</small>'}</span><button class="mas" aria-expanded="false" aria-label="Ver boleta de ${esc(fm(b.id))}"></button><small class="s">${b.reading!=null?'Lectura '+esc(b.reading):'Sin lectura'}, ${fd(b.date)}<br>${b.paidOn?'Pagada '+fd(b.paidOn):`<span class="due">Pendiente</span>, vence ${fd(b.due)}`}${b.est?`<br>Estimado ${cl(b.est.cost)}`:''}</small><span class="e"><button class="t" data-b="${esc(b.id)}" aria-label="Editar boleta de ${esc(fm(b.id))}">Editar</button><button class="t" data-bx="${esc(b.id)}" aria-label="Borrar boleta de ${esc(fm(b.id))}">Borrar</button></span></div>`).join('');
  const rs=o.s.map((r,i)=>({...r,p:o.s[i-1]})).filter(r=>!r.bill).reverse();
- $('reads').innerHTML=(rs.length?rs.map(r=>{const d=r.p?days(r.p.date,r.date):0,u=r.p?r.value-r.p.value:0;return`<div class="r"><div><b>${nf(r.value,3)}</b><small>${fd(r.date)}${r.p?', '+(d>0?nf(u*1000/d)+' L/día en '+d+(d===1?' día':' días'):nf(u*1000)+' L en el mismo día'):''}${r.note?'<br>'+esc(r.note):''}</small></div><button class="t" data-e="${esc(r.id)}">Editar</button><button class="t" data-x="${esc(r.id)}">Borrar</button></div>`}).join(''):'<p class="muted">Aquí aparecerán las lecturas que anotes. Una por semana basta para detectar un alza a tiempo.</p>')+(C.start?`<div class="r"><div><b>${nf(C.start.value,3)}</b><small>${fd(C.start.date)}, lectura inicial</small></div><button class="t" data-e="start" aria-label="Editar lectura inicial">Editar</button></div>`:'');
+ $('reads').innerHTML=(rs.length?rs.map(r=>{const d=r.p?days(r.p.date,r.date):0,u=r.p?r.value-r.p.value:0;return`<div class="r"><div><b>${nf(r.value,3)}</b><small>${fd(r.date)}${r.p?', '+(d>0?nf(u*1000/d)+' L/día en '+d+(d===1?' día':' días'):nf(u*1000)+' L en el mismo día'):''}${r.note?'<br>'+esc(r.note):''}</small></div><button class="mas" aria-expanded="false" aria-label="Ver opciones de la lectura del ${fd(r.date)}"></button><span class="acc"><button class="t" data-e="${esc(r.id)}">Editar</button><button class="t" data-x="${esc(r.id)}">Borrar</button></span></div>`}).join(''):'<p class="muted">Aquí aparecerán las lecturas que anotes. Una por semana basta para detectar un alza a tiempo.</p>')+(C.start?`<div class="r"><div><b>${nf(C.start.value,3)}</b><small>${fd(C.start.date)}, lectura inicial</small></div><button class="mas" aria-expanded="false" aria-label="Ver opciones de la lectura inicial"></button><span class="acc"><button class="t" data-e="start" aria-label="Editar lectura inicial">Editar</button></span></div>`:'');
+ more('b-all','bills','.row',6);more('l-all','reads','.r',5);$('r-hint').textContent=o.last?`Última: ${nf(o.last.value,3)} m³ el ${fd(o.last.date)}`:'';bar(o);
  leak();preview(o);
  for(const k of['person','address','company','service','meter','obs'])if(!dirty['i'+k])$('i-'+k).value=info()[k]||'';
  for(const k of['next','people','goal','fix','water','sewer','treat'])if(!dirty[k])$('c-'+k).value=c[k]==null?'':k==='next'?c[k]:String(c[k]).replace('.',',')}
 
+/* celular: lista corta con “Ver todas” y filas que se abren al tocarlas */
+const more=(b,l,q,n)=>{const c=$(l).querySelectorAll(q).length;$(b).hidden=c<=n;$(b).textContent=$(l).classList.contains('all')?'Ver menos':'Ver todas ('+c+')'};
+for(const[b,l]of[['b-all','bills'],['l-all','reads']])$(b).onclick=()=>{$(l).classList.toggle('all');render()};
+const fold=(e,q)=>{if(!small.matches||e.target.closest('button:not(.mas)'))return;const x=e.target.closest(q);if(x)x.querySelector('.mas').setAttribute('aria-expanded',x.classList.toggle('on'))};
+/* la franja amarilla solo aparece antes de empezar o si falta instalar */
+let tip=!small.matches;const bar=o=>{$('loc').hidden=(!!o.base||!tip)&&$('inst').hidden};
 function leak(){
  const run=L.at&&L.endAt==null,done=L.endAt!=null;$('fl').hidden=done;$('lreset').hidden=!L.at;$('lreset').textContent=run?'Cancelar prueba':'Hacer otra prueba';
  $('llab').textContent=run?'Lectura final':'Lectura inicial';$('lbtn').textContent=run?'Ver resultado':'Empezar prueba';
- if(run)$('lres').textContent=`En curso desde ${nf(L.start,3)} m³: van ${nf(Math.max(0,(Date.now()-L.at)/6e4))} minutos.`;
+ if(run){$('d-lk').open=true;$('lres').textContent=`En curso desde ${nf(L.start,3)} m³: van ${nf(Math.max(0,(Date.now()-L.at)/6e4))} minutos.`}
  else if(done){const h=Math.max((L.endAt-L.at)/36e5,1/60),l=(L.end-L.start)*1000,q=l/h,c=cfg();
   $('lres').textContent=l<.5?`El medidor no avanzó en ${nf(h*60)} minutos. No se detecta fuga${h<1?', pero conviene esperar una hora completa':''}.`:`Avanzó ${nf(l)} litros en ${nf(h*60)} minutos: unos ${nf(q)} L por hora. Si es constante, son ${nf(q*.72,1)} m³ y ${cl(q*.72*(c.water+c.sewer+c.treat))} al mes. Cierra la llave del estanque del WC y repite para ubicarla.`}
  else $('lres').textContent=''}
@@ -240,7 +276,7 @@ const say=(i,t,bad)=>{$(i).textContent=t;$(i).style.color=bad?'var(--red)':''};
 /* Datos: solo en este navegador. Antes de cada cambio se lee lo guardado, para no pisar lo anotado en otra ventana. */
 const KEY='control-agua-v1',list=x=>Object.entries(x).map(([id,o])=>({...o,id}));
 const load=()=>{const s=JSON.parse(localStorage.getItem(KEY)||'null'),o={readings:{},bills:{},config:{}};if(s)for(const n in o)o[n]=s[n]||{};return o};
-const use=o=>{R=list(o.readings);B=list(o.bills);C=o.config.main||{};L=o.config.leak||{};I=o.config.info||{};ready=true;$('loc').hidden=false;render()};
+const use=o=>{R=list(o.readings);B=list(o.bills);C=o.config.main||{};L=o.config.leak||{};I=o.config.info||{};ready=true;render()};
 const save=(i,f,ok)=>{if(!ready){say(i,'No se pueden guardar cambios ahora. Vuelve a abrir la app.',1);return false}
  let o;try{o=load();f(o);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){say(i,'No se pudo guardar: el teléfono no tiene espacio o bloquea los datos de esta app.',1);return false}
  use(o);if(ok)say(i,ok);return true};
@@ -249,7 +285,10 @@ addEventListener('storage',e=>{if(e.key===KEY||e.key===null)try{use(load())}catc
 const toast=(t,u)=>{clearTimeout(tt);undo=u;$('ttx').textContent=t;$('tundo').hidden=!u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,8000)};
 const clean=o=>{const{id,d,lpd,eff,...x}=o;return x};
 
-const endR=()=>{editR=null;$('fr').reset();$('r-note').disabled=false;$('r-save').textContent='Guardar lectura';$('r-cancel').hidden=true;delete $('r-save').dataset.ok};
+const endR=()=>{editR=null;$('fr').reset();$('r-note').disabled=false;$('r-save').textContent='Guardar lectura';$('r-cancel').hidden=true;$('r-tit').textContent='Anotar lectura';delete $('r-save').dataset.ok};
+const sheet=on=>{document.body.classList.toggle('sheet',on);if(on){dive();if(small.matches)$('r-val').focus()}else rise()};
+$('r-open').onclick=$('r-open2').onclick=()=>{endR();say('r-msg','Incluye los números rojos: son los decimales.');view('ini');sheet(true)};
+$('r-close').onclick=()=>{endR();sheet(false)};
 $('r-cancel').onclick=()=>{endR();say('r-msg','Edición cancelada.')};
 $('fr').onsubmit=e=>{e.preventDefault();const v=num($('r-val').value),d=$('r-date').value||today();
  if(v==null||isNaN(v))return say('r-msg','Escribe la lectura solo con números, por ejemplo 3330,78.',1);
@@ -259,30 +298,30 @@ $('fr').onsubmit=e=>{e.preventDefault();const v=num($('r-val').value),d=$('r-dat
  if(n&&v>n.value+(n.bill?1:0))return say('r-msg',`Debe ser como máximo ${nf(n.value,3)}, la lectura del ${fd(n.date)}.`,1);
  if(p&&(v-p.value)/Math.max(1,days(p.date,d))>5&&$('r-save').dataset.ok!==String(v)){$('r-save').dataset.ok=String(v);return say('r-msg',`Son ${nf(v-p.value,1)} m³ más que la anterior. Si está bien, guarda otra vez.`,1)}
  const id=editR||crypto.randomUUID(),note=$('r-note').value.trim();
- if(save('r-msg',o=>{if(id==='start')setMain(o,{start:{date:d,value:v}});else o.readings[id]={date:d,value:v,note}},`Lectura guardada: ${nf(v,3)} m³.`))endR()};
+ if(save('r-msg',o=>{if(id==='start')setMain(o,{start:{date:d,value:v}});else o.readings[id]={date:d,value:v,note}},`Lectura guardada: ${nf(v,3)} m³.`)){endR();if(small.matches)toast(`Lectura guardada: ${nf(v,3)} m³.`);sheet(false)}};
 
-$('reads').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.e==='start'?{...C.start,id:'start'}:R.find(x=>x.id===(b.dataset.e||b.dataset.x));if(!r)return;
- if(b.dataset.e){endR();editR=r.id;$('r-val').value=String(r.value).replace('.',',');$('r-date').value=r.date;$('r-note').value=r.note||'';$('r-note').disabled=r.id==='start';$('r-save').textContent='Guardar cambios';$('r-cancel').hidden=false;say('r-msg',(r.id==='start'?'Editando la lectura inicial, del ':'Editando la lectura del ')+fd(r.date)+'.');view('ini');$('r-val').focus()}
+$('reads').onclick=e=>{fold(e,'.r');const b=e.target.closest('[data-e],[data-x]');if(!b)return;const r=b.dataset.e==='start'?{...C.start,id:'start'}:R.find(x=>x.id===(b.dataset.e||b.dataset.x));if(!r)return;
+ if(b.dataset.e){endR();editR=r.id;$('r-val').value=String(r.value).replace('.',',');$('r-date').value=r.date;$('r-note').value=r.note||'';$('r-note').disabled=r.id==='start';$('r-save').textContent='Guardar cambios';$('r-cancel').hidden=false;say('r-msg',(r.id==='start'?'Editando la lectura inicial, del ':'Editando la lectura del ')+fd(r.date)+'.');$('r-tit').textContent='Editar lectura';view('ini');sheet(true);$('r-val').focus()}
  else if(save('r-msg',o=>{delete o.readings[r.id]})){if(editR===r.id)endR();toast('Lectura borrada.',()=>save('r-msg',o=>{o.readings[r.id]=clean(r)}))}};
 $('tundo').onclick=()=>{const u=undo;$('toast').hidden=true;if(u&&u()===false)toast('No se pudo deshacer.')};
 
 /* ¿es la boleta que cierra el ciclo más reciente? */
 const isLast=(date,...ids)=>!B.some(b=>!ids.includes(b.id)&&b.date>date)&&!(C.start&&C.start.date>date);
-const endB=()=>{editB=null;$('fb').reset();$('b-save').textContent='Guardar boleta';$('b-cancel').hidden=true;delete $('fb').dataset.ok};
+const endB=()=>{editB=null;$('d-mas').open=!small.matches;$('fb').reset();$('b-save').textContent='Guardar boleta';$('b-cancel').hidden=true;delete $('fb').dataset.ok};
 $('b-cancel').onclick=()=>{endB();say('b-msg','Edición cancelada.')};
-$('bills').onclick=e=>{const b=e.target.closest('[data-b],[data-bx]'),x=b&&B.find(q=>q.id===(b.dataset.b||b.dataset.bx));if(!x)return;
+$('bills').onclick=e=>{fold(e,'.row');const b=e.target.closest('[data-b],[data-bx]'),x=b&&B.find(q=>q.id===(b.dataset.b||b.dataset.bx));if(!x)return;
  if(b.dataset.bx){if(!confirm(`¿Borrar la boleta de ${fm(x.id)} por ${cl(x.amount)}?`))return;const last=isLast(x.date,x.id),nx=C.next??null;
   /* al borrar la última, su ciclo queda abierto a la espera de la boleta */
   if(save('b-msg',o=>{delete o.bills[x.id];if(last)setMain(o,{next:x.date})})){if(editB===x.id)endB();$('cmp').hidden=true;toast('Boleta de '+fm(x.id)+' borrada.',()=>save('b-msg',o=>{o.bills[x.id]=clean(x);if(last)setMain(o,{next:nx})}))}return}
  endB();editB=x.id;$('bd').open=true;$('b-save').textContent='Guardar cambios';$('b-cancel').hidden=false;const c=v=>v==null?'':String(v).replace('.',',');
- $('b-month').value=x.id;$('b-date').value=x.date;$('b-read').value=c(x.reading);$('b-m3').value=c(x.m3);$('b-amt').value=x.amount;$('b-due').value=x.due;$('b-paid').value=x.paidOn||'';say('b-msg','Editando la boleta de '+fm(x.id)+'.');$('b-month').focus()};
+ $('b-month').value=x.id;$('b-date').value=x.date;$('b-read').value=c(x.reading);$('b-m3').value=c(x.m3);$('b-amt').value=x.amount;$('b-due').value=x.due;$('b-paid').value=x.paidOn||'';say('b-msg','Editando la boleta de '+fm(x.id)+'.');$('d-mas').open=true;$('bd').scrollIntoView({block:'start'});$('b-month').focus({preventScroll:true})};
 $('fo').onsubmit=e=>{e.preventDefault();const v=num($('o-read').value),d=$('o-date').value,nx=$('o-next').value;
  if(v==null||isNaN(v))return say('o-msg','Escribe la lectura solo con números, por ejemplo 3324.',1);
  if(!d||d>today())return say('o-msg','La fecha de la lectura no puede ser futura.',1);
  if(nx&&nx<=d)return say('o-msg','La próxima lectura debe ser posterior a la última.',1);
  if(save('o-msg',o=>{o.config.info={...o.config.info,person:$('o-person').value.trim(),address:$('o-address').value.trim(),company:$('o-company').value.trim()};setMain(o,{start:{date:d,value:v},next:nx||null})},'')){$('fo').reset();scrollTo(0,0)}};
 $('came').onclick=()=>{const o=model();endB();$('bd').open=true;$('b-month').value=(o.next>today()?today():o.next).slice(0,7);const l=B.map(b=>b.id).sort().pop();if(l&&$('b-month').value<=l){const[y,m]=l.split('-').map(Number);$('b-month').value=m>11?y+1+'-01':y+'-'+String(m+1).padStart(2,'0')}
- say('b-msg','Copia los datos de tu boleta. En el cobro no incluyas el saldo anterior.');view('bol');$('bd').scrollIntoView({block:'start'});$('b-date').focus({preventScroll:true})};
+ say('b-msg','Copia los datos de tu boleta. En el cobro no incluyas el saldo anterior.');view('bol');dive();$('bd').scrollIntoView({block:'start'});if(!small.matches)$('b-date').focus({preventScroll:true})};
 $('fb').onsubmit=e=>{e.preventDefault();const id=$('b-month').value.trim(),date=$('b-date').value,reading=num($('b-read').value),a=peso($('b-amt').value);let m3=num($('b-m3').value);
  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(id))return say('b-msg','Escribe el mes como 2027-01.',1);
  if(Number.isNaN(reading)||Number.isNaN(m3)||isNaN(a))return say('b-msg','Revisa los números de la boleta.',1);
@@ -304,7 +343,7 @@ $('fb').onsubmit=e=>{e.preventDefault();const id=$('b-month').value.trim(),date=
  const doc={...(old?clean(old):{}),date,reading,m3,amount:a,due,paidOn:paid};if(!old||old.date!==date)delete doc.days;
  const es=old?null:estAt(date);if(es)doc.est={m3:es.m3,cost:es.cost};const from=editB,last=isLast(date,id,from);
  /* una próxima lectura a menos de 20 días era la de este ciclo, no la del siguiente */
- if(save('b-msg',o=>{if(from&&from!==id)delete o.bills[from];o.bills[id]=doc;if(nx)setMain(o,{next:nx});else if(last&&C.next&&days(date,C.next)<20)setMain(o,{next:null})},old?'Cambios guardados.':'Boleta guardada. Empieza un nuevo ciclo.')){endB();const t=[];
+ if(save('b-msg',o=>{if(from&&from!==id)delete o.bills[from];o.bills[id]=doc;if(nx)setMain(o,{next:nx});else if(last&&C.next&&days(date,C.next)<20)setMain(o,{next:null})},old?'Cambios guardados.':'Boleta guardada. Empieza un nuevo ciclo.')){endB();if(small.matches)$('bd').open=false;toast(old?'Cambios guardados.':'Boleta guardada. Buen momento para guardar una copia, en Más.');const t=[];
   if(es){const d=a-es.cost;t.push(`Estimado: ${cl(es.cost)} por ${nf(es.m3)} m³. Boleta: ${cl(a)} por ${nf(m3,2)} m³. ${Math.abs(d)<100?'Coinciden.':'La boleta es '+cl(Math.abs(d))+(d>0?' más alta.':' más baja.')}`);
    if(reading!=null&&reading<Math.floor(es.last))t.push(`Ojo: la boleta marca ${nf(reading,3)}, menos que tu lectura de ${nf(es.last,3)} del ${fd(es.on)}. Revisa el medidor.`)}
   if(reading!=null&&pv&&pv.reading!=null&&Math.abs(Math.floor(reading)-Math.floor(pv.reading)-m3)>=1)t.push(`Ojo: entre las dos lecturas hay ${nf(Math.floor(reading)-Math.floor(pv.reading))} m³, pero la boleta cobra ${nf(m3,2)}.`);
@@ -383,13 +422,17 @@ $('x-img').onclick=async()=>{if(!ready)return say('x-msg','Los datos aún no car
 $('x-txt').onclick=async()=>{if(!ready)return say('x-msg','Los datos aún no cargan. Espera un momento.',1);const t=['Consumo de agua al '+fd(today()),...ants().map(x=>x[0]+': '+x[1]),'',...facts(model()).map(x=>x[0]+': '+x[1]),...(info().obs?['','Observaciones: '+info().obs]:[])].join('\n');
  try{await navigator.clipboard.writeText(t);say('x-msg','Resumen copiado. Pégalo en WhatsApp o en un correo.')}catch(e){say('x-msg','No se pudo copiar en este dispositivo.',1)}};
 const view=v=>{document.body.dataset.v=v;for(const b of $('nav').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b){if(editR){endR();say('r-msg','')}if(editB){endB();say('b-msg','')}view(b.dataset.v);scrollTo(0,0)}};view('ini');
+/* botón atrás del teléfono: cierra lo abierto o vuelve a Inicio, en vez de salir de la app */
+const dive=()=>{if(small.matches&&!deep){history.pushState(1,'');deep=true}},rise=()=>{if(deep&&document.body.dataset.v==='ini'&&!document.body.classList.contains('sheet'))history.back()};
+addEventListener('popstate',()=>{deep=false;if(document.body.classList.contains('sheet')){endR();document.body.classList.remove('sheet')}view('ini')});
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){document.body.classList.remove('sheet');if(editR){endR();say('r-msg','')}if(editB){endB();say('b-msg','')}view(b.dataset.v);scrollTo(0,0);b.dataset.v==='ini'?rise():dive()}};view('ini');
+if(!small.matches)for(const d of document.querySelectorAll('details.ac'))d.open=true;
 
 $('ticks').innerHTML=Array.from({length:60},(_,i)=>`<path d="M200 ${i%5?68:68}v${i%5?6:12}" stroke-width="${i%5?1.5:3}" transform="rotate(${i*6} 200 203)"/>`).join('');
 $('digits').innerHTML='';
 const fail=(h,t)=>{ready=false;$('est').textContent=h;$('estd').textContent=t};
 const start=()=>{let raw;try{raw=localStorage.getItem(KEY);localStorage.setItem(KEY+'-x','1');localStorage.removeItem(KEY+'-x')}catch(e){return fail('Sin memoria','Este navegador no permite guardar datos. Sal del modo privado o usa otro navegador.')}
- let o;try{o=load()}catch(e){return fail('Datos dañados','Los datos guardados en este teléfono están dañados. Ve a Informe y recupera tu copia de seguridad.')}use(o)};
+ let o;try{o=load()}catch(e){return fail('Datos dañados','Los datos guardados en este teléfono están dañados. Ve a Más y recupera tu copia de seguridad.')}use(o)};
 start();
 /* copia de seguridad */
 $('bk').onclick=async()=>{let t;try{t=JSON.stringify({app:KEY,date:today(),...load()})}catch(e){return say('k-msg','No se pudo crear la copia: los datos están dañados.',1)}
@@ -411,9 +454,11 @@ $('rfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
  if($('ob').hidden){$('rok').hidden=false;say('k-msg','La copia '+(D(j.date)?'es del '+fd(j.date):'no indica su fecha')+'. Reemplazará lo que tienes ahora en este teléfono.')}else restore(at)};
 /* instalación */
 const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);let ask=null;
-if(location.protocol==='file:')$('ltx').textContent='Tus datos quedan solo en este equipo. Abre este archivo siempre con el mismo navegador y guarda una copia de seguridad cada mes, desde Informe.';
+if(location.protocol==='file:'||!inst&&ios)tip=true;
+if(location.protocol==='file:')$('ltx').textContent='Tus datos quedan solo en este equipo. Abre este archivo siempre con el mismo navegador y guarda una copia de seguridad cada mes.';
 else if(!inst&&ios)$('ltx').textContent='Antes de empezar, instala la app: en Safari toca Compartir y luego Agregar a inicio. Ábrela desde ese ícono para no perder tus datos.';
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});$('inst').onclick=async()=>{if(ask){ask.prompt();await ask.userChoice;ask=null;$('inst').hidden=true}};
+if(ready)bar(model());
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false;$('loc').hidden=false;if(model().base)$('ltx').textContent='Ábrela como app desde tu pantalla de inicio.'});$('inst').onclick=async()=>{if(ask){ask.prompt();await ask.userChoice;ask=null;$('inst').hidden=true;bar(model())}};
 navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{if(ready&&L.at&&L.endAt==null)leak()},30000);
 }</script>
