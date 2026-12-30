@@ -411,9 +411,10 @@ $('rfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
  if($('ob').hidden){$('rok').hidden=false;say('k-msg','La copia '+(D(j.date)?'es del '+fd(j.date):'no indica su fecha')+'. Reemplazará lo que tienes ahora en este teléfono.')}else restore(at)};
 /* instalación */
 const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);let ask=null;
-if(!inst&&ios)$('ltx').textContent='Antes de empezar, instala la app: en Safari toca Compartir y luego Agregar a inicio. Ábrela desde ese ícono para no perder tus datos.';
+if(location.protocol==='file:')$('ltx').textContent='Tus datos quedan solo en este equipo. Abre este archivo siempre con el mismo navegador y guarda una copia de seguridad cada mes, desde Informe.';
+else if(!inst&&ios)$('ltx').textContent='Antes de empezar, instala la app: en Safari toca Compartir y luego Agregar a inicio. Ábrela desde ese ícono para no perder tus datos.';
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});$('inst').onclick=async()=>{if(ask){ask.prompt();await ask.userChoice;ask=null;$('inst').hidden=true}};
-navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{if(ready&&L.at&&L.endAt==null)leak()},30000);
 }</script>
 </body></html>
