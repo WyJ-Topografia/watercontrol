@@ -2,7 +2,7 @@
  "name": "WaterControl",
  "short_name": "WaterControl",
  "lang": "es",
- "id": "./",
+ "id": "/watercontrol/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
